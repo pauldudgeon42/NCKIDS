@@ -7,7 +7,7 @@
  * Data lives in Store.data (see store.js). Call Store.save() after changing it.
  */
 (function () {
-  const APP_VERSION = '1.4.0';
+  const APP_VERSION = '1.5.0';
 
   // ---------- small helpers ----------
   const $ = (sel, root = document) => root.querySelector(sel);
@@ -77,6 +77,14 @@
       wrap.onclick = (e) => { if (e.target === wrap) done(null); };
       setTimeout(() => { input.focus(); input.select(); }, 0);
     });
+  }
+
+  /** "Added 2 files. 1 was already in the library (as “Blue Waves”)." */
+  function dupMessage(n, skipped, what) {
+    let msg = n ? `Added ${n} ${what}.` : 'Nothing new added.';
+    if (skipped.length === 1) msg += ` “${skipped[0].name}” was already in the library as “${skipped[0].as.title}”, so it wasn’t added again.`;
+    else if (skipped.length) msg += ` ${skipped.length} were already in the library, so they weren’t added again.`;
+    return msg;
   }
 
   let toastTimer;
@@ -195,7 +203,57 @@
   function itemTitle(item) { const r = refOf(item); return r ? r.title : '(missing — was deleted)'; }
 
   /** Slides for one playlist item, with file URLs ready to show. */
+  /**
+   * An item's slides as shown in this playlist. Present mode can rearrange or hide slides
+   * for one playlist item (item.slideOrder: indexes into the normal slides, item.slideBase:
+   * how many normal slides there were). If the song or lesson has changed since, the
+   * normal order comes back. Each slide knows its normal position (baseIndex).
+   */
   async function slidesFor(item) {
+    const base = (await baseSlidesFor(item)).map((s, i) => Object.assign(s, { baseIndex: i }));
+    if (!Array.isArray(item.slideOrder) || item.slideBase !== base.length) return base;
+    return item.slideOrder.filter((i) => Number.isInteger(i) && i >= 0 && i < base.length).map((i) => base[i]);
+  }
+  function hasOwnOrder(item, slides) {
+    return Array.isArray(item.slideOrder) && slides.length && slides[0].baseIndex !== undefined &&
+      (slides.length !== item.slideBase || slides.some((s, i) => s.baseIndex !== i));
+  }
+  /** Change one item's slide order in this playlist; what's on the TV stays put. */
+  async function setSlideOrder(i, newOrder) {
+    const pl = currentPlaylist();
+    const item = pl && pl.items[i];
+    if (!item) return;
+    const before = (await itemSlides(item)).map((s) => s.baseIndex);
+    const baseCount = (await baseSlidesFor(item)).length;
+    const plain = newOrder.length === baseCount && newOrder.every((x, k) => x === k);
+    if (plain) { delete item.slideOrder; delete item.slideBase; }
+    else { item.slideOrder = newOrder; item.slideBase = baseCount; }
+    const follow = (pos) => {
+      if (!pos || pos.item !== i) return;
+      const at = newOrder.indexOf(before[pos.slide]);
+      pos.slide = at >= 0 ? at : Math.min(pos.slide, newOrder.length - 1);
+    };
+    follow(P.live); follow(P.last);
+    Store.save();
+    P.cache.delete(item.id);
+    await renderPresentSlides();
+    markLive();
+  }
+  /** Move a whole item in the playlist (left-hand list in Present mode). */
+  function moveItem(from, to) {
+    const pl = currentPlaylist();
+    if (!pl) return;
+    const old = pl.items.slice();
+    move(pl.items, from, to);
+    const where = (i) => (i === null || i === undefined ? i : pl.items.indexOf(old[i]));
+    if (P.live) P.live.item = where(P.live.item);
+    if (P.last) P.last.item = where(P.last.item);
+    if (P.cued !== null) P.cued = where(P.cued);
+    Store.save();
+    renderPresentSlides().then(markLive);
+  }
+
+  async function baseSlidesFor(item) {
     let ref = refOf(item);
     if (!ref) return [];
     if (item.type === 'label') return [];
@@ -437,10 +495,10 @@
     $('#present-date').textContent = pl && pl.date ? prettyDate(pl.date) : '';
     if (!pl) { ol.innerHTML = ''; return; }
     ol.innerHTML = pl.items.map((it, i) => {
-      if (it.type === 'label') return `<li class="p-label" data-label="${i}">${esc(it.title || 'Section')}</li>`;
+      if (it.type === 'label') return `<li class="p-label" data-label="${i}" data-index="${i}" draggable="true" title="Drag to move">${esc(it.title || 'Section')}</li>`;
       const st = itemState(i);
       const sub = TYPE_NAME[it.type] + (st === 'now' ? ' · on the TV now' : st === 'next' ? ' · up next' : '');
-      return `<li class="p-item ${st} ${P.cued === i ? 'cued' : ''}" data-i="${i}">
+      return `<li class="p-item ${st} ${P.cued === i ? 'cued' : ''}" data-i="${i}" data-index="${i}" draggable="true" title="Click to cue · drag to move">
         <span class="badge-n">${st === 'done' ? icon('check', 15) : itemNumber(pl, i)}</span>
         <span class="txt"><span class="name">${esc(itemTitle(it))}</span><span class="sub">${sub}</span></span>
       </li>`;
@@ -492,13 +550,37 @@
       sec.id = 'sec-' + i;
       sec.innerHTML = `<div class="p-sec-head"><span class="num">${itemNumber(pl, i)}</span><h2>${esc(itemTitle(it))}</h2>
         <span class="type-pill t-${it.type}">${icon(it.type, 14)} ${TYPE_NAME[it.type]}</span>
-        <span class="count">${slides.length} slide${slides.length === 1 ? '' : 's'}</span></div>
+        <span class="count">${slides.length} slide${slides.length === 1 ? '' : 's'}</span>
+        ${hasOwnOrder(it, slides) ? `<button class="order-chip" data-reset-order="${i}" title="Put the slides back in their normal order">Order changed · Reset</button>` : ''}</div>
         <div class="slide-grid"></div>`;
       const grid = sec.querySelector('.slide-grid');
+      const canArrange = ['song', 'lesson'].includes(it.type) && (slides.length > 1 || hasOwnOrder(it, slides));
+      if (canArrange) {
+        grid.classList.add('arrangeable');
+        sortable(grid, (from, to) => {
+          const order = slides.map((s) => s.baseIndex);
+          move(order, from, to);
+          setSlideOrder(i, order);
+        });
+      }
       if (!slides.length) grid.innerHTML = '<p class="muted">No slides. Songs need lyrics, and lessons need slide pictures.</p>';
       slides.forEach((s, j) => {
         const card = slideCard(s, j);
         card.dataset.item = i;
+        if (canArrange) {
+          card.dataset.index = j;
+          card.draggable = true;
+          card.title = 'Click to show · drag to move';
+          if (slides.length > 1) {
+            const hide = document.createElement('button');
+            hide.className = 'slide-hide';
+            hide.dataset.hideItem = i; hide.dataset.hideSlide = j;
+            hide.title = 'Hide this slide in this playlist';
+            hide.setAttribute('aria-label', 'Hide this slide');
+            hide.innerHTML = icon('x', 13);
+            card.appendChild(hide);
+          }
+        }
         if (P.live && P.live.item === i && P.live.slide === j) card.classList.add('live');
         grid.appendChild(card);
         const th = card.querySelector('.thumb');
@@ -615,6 +697,8 @@
   }
 
   function bindPresent() {
+    // Drag items in the left-hand list to change the running order.
+    sortable($('#present-items'), moveItem);
     $('#present-playlist').addEventListener('change', (e) => {
       P.playlistId = e.target.value; P.cued = null; P.live = null; P.last = null;
       S().lastPlaylist = P.playlistId; Store.save();
@@ -633,6 +717,26 @@
       const li = e.target.closest('.p-item');
       if (li) goLive(Number(li.dataset.i), 0);
     });
+    $('#present-slides').addEventListener('click', async (e) => {
+      const hide = e.target.closest('[data-hide-item]');
+      if (hide) {
+        e.stopPropagation();
+        const i = Number(hide.dataset.hideItem), j = Number(hide.dataset.hideSlide);
+        if (P.live && P.live.item === i && P.live.slide === j) { toast('That slide is on the TV. Move on first, then hide it.'); return; }
+        const slides = await itemSlides(currentPlaylist().items[i]);
+        setSlideOrder(i, slides.map((x) => x.baseIndex).filter((_, k) => k !== j));
+        toast('Hidden in this playlist. “Reset” at the top of the item brings it back.');
+        return;
+      }
+      const reset = e.target.closest('[data-reset-order]');
+      if (reset) {
+        e.stopPropagation();
+        const it = currentPlaylist().items[Number(reset.dataset.resetOrder)];
+        const n = (await baseSlidesFor(it)).length;
+        setSlideOrder(Number(reset.dataset.resetOrder), Array.from({ length: n }, (_, k) => k));
+        return;
+      }
+    }, true);
     $('#present-slides').addEventListener('click', (e) => {
       const card = e.target.closest('.slide-card');
       if (card) goLive(Number(card.dataset.item), Number(card.dataset.slide));
@@ -1526,7 +1630,14 @@
       if (!atts.length) {
         try { atts = await PCO.itemAttachments(stId, planId, it); } catch (e) { error = e; }
       }
-      const files = atts.filter((a) => !a.linked && a.downloadable);
+      // The same file can be listed twice (on the item and on its media): keep one.
+      const seenFile = new Set();
+      const files = atts.filter((a) => !a.linked && a.downloadable).filter((a) => {
+        const k = a.filename.toLowerCase() + '|' + (a.size || '');
+        if (seenFile.has(k)) return false;
+        seenFile.add(k);
+        return true;
+      });
       const kind = (a) => {
         const x = extOf(a.filename), t = a.contentType || '';
         if (x === 'pdf' || t === 'application/pdf') return 'pdf';
@@ -1601,9 +1712,10 @@
         const pics = e.imgs.concat(e.pdfs).sort(naturalSort);
         if (pics.length) {
           const key = pics.map((a) => a.id + '@' + a.updated).join(',');
+          const ids = pics.map((a) => a.id).join(',');
           let lesson = D().lessons.find((l) => l.pco && l.pco.key === key);
           if (!lesson) {
-            lesson = { id: Media.id(), title: e.title, slides: [], added: Date.now(), pco: { key, itemId: e.it.id } };
+            const fresh = { id: Media.id(), title: e.title, slides: [], added: Date.now(), pco: { key, ids, itemId: e.it.id } };
             for (const att of pics) {
               if (extOf(att.filename) === 'pdf') {
                 step(`downloading ${att.filename}`);
@@ -1612,17 +1724,34 @@
                 const pages = await Media.pdfPages({ url: await Store.url(tmp) }, (p, t) => step(`turning page ${p} of ${t} of ${att.filename} into a slide`));
                 for (let i = 0; i < pages.length; i++) {
                   const sid = Media.id();
-                  lesson.slides.push({ id: sid, path: await Store.writeFile(`media/lessons/${lesson.id}/${sid}.jpg`, pages[i]), name: `${att.filename} p${i + 1}` });
+                  fresh.slides.push({ id: sid, path: await Store.writeFile(`media/lessons/${fresh.id}/${sid}.jpg`, pages[i]), name: `${att.filename} p${i + 1}` });
                 }
                 await Store.remove(tmp);
               } else {
                 step(`downloading ${att.filename}`);
                 const sid = Media.id();
-                lesson.slides.push({ id: sid, path: await downloadInto(att, `media/lessons/${lesson.id}/${sid}.${extOf(att.filename)}`), name: att.filename });
+                fresh.slides.push({ id: sid, path: await downloadInto(att, `media/lessons/${fresh.id}/${sid}.${extOf(att.filename)}`), name: att.filename });
               }
             }
-            lesson.thumb = lesson.slides[0] && lesson.slides[0].path;
-            D().lessons.push(lesson);
+            fresh.thumb = fresh.slides[0] && fresh.slides[0].path;
+            // The same item imported before (its files were since changed in Planning Center)?
+            const before = D().lessons.find((l) => l.pco && (l.pco.ids || String(l.pco.key || '').replace(/@[^,]*/g, '')) === ids);
+            const same = await Media.findSameLesson(fresh);
+            if (same) {
+              // Exactly these pictures are already a lesson: use it, don't keep a copy.
+              await Store.remove(`media/lessons/${fresh.id}`);
+              same.pco = Object.assign(same.pco || {}, { key, ids });
+              lesson = same;
+            } else if (before) {
+              // Updated in Planning Center: replace that lesson's slides, keep the lesson.
+              await Store.remove(`media/lessons/${before.id}`);
+              before.slides = fresh.slides; before.thumb = fresh.thumb;
+              before.pco = Object.assign(before.pco || {}, { key, ids });
+              lesson = before;
+            } else {
+              D().lessons.push(fresh);
+              lesson = fresh;
+            }
           }
           items.push({ id: Media.id(), type: 'lesson', ref: lesson.id });
         }
@@ -1634,9 +1763,27 @@
             const path = await downloadInto(att, `media/videos/${vid}.${extOf(att.filename)}`);
             const probe = await Media.probeUrl(await Store.url(path));
             if (!probe.ok) { warnings.push(`${att.filename}: ${probe.reason}. Convert it to MP4 (H.264).`); await Store.remove(path); continue; }
-            const thumb = probe.thumb ? await Store.writeFile(`media/thumbs/${vid}.jpg`, probe.thumb) : null;
-            video = { id: vid, title: e.vids.length > 1 ? `${e.title} (${Media.baseName(att.filename)})` : e.title, path, thumb, duration: probe.duration, added: Date.now(), pco: { attachmentId: att.id, updated: att.updated } };
-            D().videos.push(video);
+            const fp = await Media.fingerprint(path);
+            const same = await Media.findSame(D().videos, fp);
+            const before = D().videos.find((v) => v.pco && v.pco.attachmentId === att.id);
+            if (same) {
+              // Already in Videos (imported before, or added by hand): use that one.
+              await Store.remove(path);
+              same.pco = { attachmentId: att.id, updated: att.updated };
+              video = same;
+            } else {
+              const thumb = probe.thumb ? await Store.writeFile(`media/thumbs/${vid}.jpg`, probe.thumb) : null;
+              if (before) {
+                // Updated in Planning Center: swap in the new file, keep the same video.
+                await Store.remove(before.path);
+                if (before.thumb) await Store.remove(before.thumb);
+                Object.assign(before, { path, thumb, fp, duration: probe.duration, pco: { attachmentId: att.id, updated: att.updated } });
+                video = before;
+              } else {
+                video = { id: vid, title: e.vids.length > 1 ? `${e.title} (${Media.baseName(att.filename)})` : e.title, path, thumb, fp, duration: probe.duration, added: Date.now(), pco: { attachmentId: att.id, updated: att.updated } };
+                D().videos.push(video);
+              }
+            }
           }
           items.push({ id: Media.id(), type: 'video', ref: video.id });
         }
@@ -1775,6 +1922,13 @@
         '<p class="muted pad">Import a lesson’s slide pictures to get started. Tip: choose “From a folder” and pick the lesson’s JPEG folder from the curriculum download.</p>'}
       </section>`;
 
+    const lessonAddedToast = (l) => {
+      if (l.duplicate) { delete l.duplicate; Store.save(); toast(`Those pictures are already a lesson: “${l.title}”. Opened it instead of adding a copy.`); }
+      else toast(`Added “${l.title}” with ${l.slides.length} slides.`);
+    };
+    const slidesAddedToast = ({ added, skipped }) => toast(
+      (added ? `Added ${added} slide${added === 1 ? '' : 's'}.` : 'No new slides added.') +
+      (skipped ? ` ${skipped} ${skipped === 1 ? 'was' : 'were'} already in this lesson.` : ''));
     const newLesson = async (files, suggestedTitle) => {
       const imgs = (files || []).filter(Media.isImage);
       if (!imgs.length) { if (files && files.length) toast('No pictures found (JPEG or PNG).', 'error'); return; }
@@ -1783,7 +1937,7 @@
       busy('Copying slides…');
       try {
         const l = await Media.importLesson(imgs, title || 'New lesson', busy);
-        B.lesson = l.id; toast(`Added “${l.title}” with ${l.slides.length} slides.`);
+        B.lesson = l.id; lessonAddedToast(l);
       } catch (e) { toast('Import failed: ' + e.message, 'error'); }
       busy(); renderBuild();
     };
@@ -1796,7 +1950,7 @@
       busy('Reading the PDF…');
       try {
         const l = await Media.importPdfLesson(f, title || Media.baseName(f.name), busy);
-        B.lesson = l.id; toast(`Added “${l.title}” with ${l.slides.length} slides.`);
+        B.lesson = l.id; lessonAddedToast(l);
       } catch (e) { toast(e.message, 'error'); }
       busy(); renderBuild();
     };
@@ -1812,8 +1966,8 @@
     dropZone($('#lesson-main'), async (files) => {
       if (!lesson) return newLesson(files);
       busy('Copying slides…');
-      const n = await Media.addLessonSlides(lesson, files, busy);
-      busy(); invalidateSlides(); renderBuild(); toast(`Added ${n} slide${n === 1 ? '' : 's'}.`);
+      const r = await Media.addLessonSlides(lesson, files, busy);
+      busy(); invalidateSlides(); renderBuild(); slidesAddedToast(r);
     });
     if (!lesson) return;
 
@@ -1824,8 +1978,8 @@
       const files = await pickFiles({ accept: 'image/*' });
       if (!files.length) return;
       busy('Copying slides…');
-      const n = await Media.addLessonSlides(lesson, files, busy);
-      busy(); invalidateSlides(); renderBuild(); toast(`Added ${n} slide${n === 1 ? '' : 's'}.`);
+      const r = await Media.addLessonSlides(lesson, files, busy);
+      busy(); invalidateSlides(); renderBuild(); slidesAddedToast(r);
     };
     $('#lesson-del').onclick = async () => { if (await deleteThing('lesson', lesson.id)) { B.lesson = null; renderBuild(); } };
     const grid = $('#lesson-slides');
@@ -1871,9 +2025,9 @@
       if (!files || !files.length) return;
       busy('Importing…');
       try {
-        const { added, problems } = await importer(files, busy);
+        const { added, problems, skipped = [] } = await importer(files, busy);
         busy(); renderBuild();
-        if (added.length) toast(`Added ${added.length} file${added.length > 1 ? 's' : ''}.`);
+        toast(dupMessage(added.length, skipped, `file${added.length === 1 ? '' : 's'}`));
         reportProblems(problems);
       } catch (e) { busy(); toast('Import failed: ' + e.message, 'error'); }
     };
@@ -1951,11 +2105,11 @@
     const files = [];
     for (const f of m.files) {
       let file;
-      if (Media.isImage(f)) {
+      if (Media.isImage(f) || !window.NCDesktop) {
         const blob = await (await fetch(f.url)).blob();
         file = new File([blob], f.name, { type: blob.type });
       } else {
-        file = new File([], f.name); // big videos are copied on disk, never read into memory
+        file = new File([], f.name); // in the Mac app big videos are copied on disk, never read into memory
       }
       file.ncPath = f.path; file.ncUrl = f.url;
       files.push(file);
@@ -1963,12 +2117,13 @@
     let result;
     try { result = await Media.importBackgrounds(files, (msg) => busy(msg.replace('Importing', 'Adding ProContent'))); }
     finally { busy(); pcBridge().done(m.id); }
-    const { added, problems } = result;
+    const { added, problems, skipped = [] } = result;
     added.forEach((b) => { b.source = 'procontent'; });
+    skipped.forEach((x) => { if (!x.as.source) x.as.source = 'procontent'; });
     Store.save();
     if (mode === 'build' && buildTab === 'backgrounds') renderBuild();
     if (mode === 'present') renderBank();
-    if (added.length) toast(added.length === 1 ? `Added “${added[0].title}” to Backgrounds.` : `Added ${added.length} backgrounds from “${m.name}”.`);
+    if (added.length || skipped.length) toast(added.length === 1 && !skipped.length ? `Added “${added[0].title}” to Backgrounds.` : dupMessage(added.length, skipped, `background${added.length === 1 ? '' : 's'} from “${m.name}”`));
     reportProblems(problems);
   }
 
@@ -2247,10 +2402,88 @@
       <h1>Library folder</h1>
       <p class="lead">Everything is saved in the folder <b>${esc(Store.folderName)}</b>. Keep that folder in iCloud Drive or Dropbox so it is backed up. A dated copy of the library list is also kept in its <code>backups</code> folder.</p>
       <div><button class="btn" id="set-folder">Switch to a different folder…</button></div>
+      <h3 class="set-sub">Duplicates</h3>
+      <p class="hint">Finds videos, backgrounds and lessons that are in the library more than once (the same file, even with different names), keeps one of each, and points every playlist and song at the one that’s kept.</p>
+      <div><button class="btn" id="set-dupes">Find duplicates</button></div>
       <p class="muted small">NC Kids Presenter v${APP_VERSION}</p>`;
     $('#set-folder').onclick = async () => {
       try { await Store.choose(); invalidateSlides(); await afterLibraryOpen(); toast('Switched library folder.'); } catch (e) { /* cancelled */ }
     };
+    $('#set-dupes').onclick = async () => {
+      busy('Looking for duplicates…');
+      let found;
+      try { found = await findDuplicates(busy); } catch (e) { busy(); toast('Couldn’t check for duplicates: ' + e.message, 'error'); return; }
+      busy();
+      const extra = (k) => found[k].reduce((n, g) => n + g.length - 1, 0);
+      const counts = [['video', 'video'], ['background', 'background'], ['lesson', 'lesson']]
+        .map(([k, w]) => [extra(k), w]).filter(([n]) => n).map(([n, w]) => `${n} ${w}${n === 1 ? '' : 's'}`);
+      if (!counts.length) { toast('No duplicates found.'); return; }
+      const list = ['video', 'background', 'lesson'].flatMap((k) => found[k].map((g) => `• “${g[0].title}” (${g.length} copies)`)).slice(0, 12).join('\n');
+      if (!confirm(`Found extra copies: ${counts.join(', ')}.\n\n${list}\n\nKeep one of each and remove the extra copies? Playlists and songs that used a copy will use the one that’s kept.`)) return;
+      busy('Removing extra copies…');
+      const n = await mergeDuplicates(found);
+      busy(); invalidateSlides(); Store.save();
+      toast(`Removed ${n} extra cop${n === 1 ? 'y' : 'ies'}.`);
+      setLibrary(el);
+    };
+  }
+
+  // ---------- duplicates already in the library ----------
+  /** Groups of the same file: {video: [[keep, copy…]…], background: […], lesson: […]}. The one to keep is first. */
+  async function findDuplicates(progress) {
+    const out = { video: [], background: [], lesson: [] };
+    const group = (list, keyOf) => {
+      const by = new Map();
+      list.forEach((x, k) => { const key = keyOf[k]; if (key) { if (!by.has(key)) by.set(key, []); by.get(key).push(x); } });
+      return [...by.values()].filter((g) => g.length > 1).map((g) => g.sort((a, b) => (a.added || 0) - (b.added || 0)));
+    };
+    for (const [type, coll, word] of [['video', 'videos', 'video'], ['background', 'backgrounds', 'background']]) {
+      const keys = [];
+      for (const [k, x] of D()[coll].entries()) {
+        if (progress) progress(`Checking ${word} ${k + 1} of ${D()[coll].length}`);
+        const fp = await Media.fpOf(x);
+        keys.push(fp && !fp.startsWith('unreadable') ? fp : null);
+      }
+      out[type] = group(D()[coll], keys);
+    }
+    const keys = [];
+    for (const [k, l] of D().lessons.entries()) {
+      if (progress) progress(`Checking lesson ${k + 1} of ${D().lessons.length}`);
+      const fps = [];
+      for (const sl of l.slides) fps.push(await Media.fpOf(sl));
+      keys.push(fps.length && !fps.some((f) => !f || f.startsWith('unreadable')) ? fps.join('|') : null);
+    }
+    out.lesson = group(D().lessons, keys);
+    Store.save(); // keep the fingerprints worked out along the way
+    return out;
+  }
+  /** Keep the first of each group, point everything at it, delete the rest. Returns how many were removed. */
+  async function mergeDuplicates(found) {
+    let removed = 0;
+    for (const [type, coll] of [['video', 'videos'], ['background', 'backgrounds'], ['lesson', 'lessons']]) {
+      for (const [keep, ...copies] of found[type]) {
+        for (const c of copies) {
+          for (const p of D().playlists) for (const it of p.items) {
+            if (it.type === type && it.ref === c.id) it.ref = keep.id;
+            if (type === 'background' && it.background === c.id) it.background = keep.id;
+          }
+          if (type === 'background') {
+            for (const so of D().songs) if (so.background === c.id) so.background = keep.id;
+            if (S().defaultBackground === c.id) S().defaultBackground = keep.id;
+            if (c.source && !keep.source) keep.source = c.source;
+          }
+          if (c.pco && !keep.pco) keep.pco = c.pco;
+          D()[coll] = D()[coll].filter((x) => x !== c);
+          if (type === 'lesson') await Store.remove(`media/lessons/${c.id}`);
+          else {
+            if (c.path && c.path !== keep.path) await Store.remove(c.path);
+            if (c.thumb && c.thumb !== keep.thumb) await Store.remove(c.thumb);
+          }
+          removed++;
+        }
+      }
+    }
+    return removed;
   }
 
   // =====================================================================

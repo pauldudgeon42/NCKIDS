@@ -58,11 +58,15 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
   // A single loop while presenting: shows up in the live background bank.
   await page.click('[data-mode=present]');
-  await send({ id: 'd2', state: 'ready', name: 'Ocean Loop.mp4', files: [{ path: '/x/Ocean Loop.mp4', name: 'Ocean Loop.mp4', size: 1, url: M + 'bg_blue_loop.mp4' }] });
+  await send({ id: 'd2', state: 'ready', name: 'Ocean Loop.mp4', files: [{ path: '/x/Ocean Loop.mp4', name: 'Ocean Loop.mp4', size: 1, url: M + 'Lesson_Video.mp4' }] });
   await page.waitForFunction(() => window.__pc.done.includes('d2'), null, { timeout: 15000 });
   await sleep(300);
   check('single loop added and appears in the live bank', (await page.$$eval('#bg-bank .bg-name', (e) => e.map((x) => x.textContent))).includes('Ocean Loop'));
 
+  // The same loop downloaded again: not added twice.
+  await send({ id: 'd2b', state: 'ready', name: 'Ocean Loop (1).mp4', files: [{ path: '/x/Ocean Loop (1).mp4', name: 'Ocean Loop (1).mp4', size: 1, url: M + 'Lesson_Video.mp4' }] });
+  await page.waitForFunction(() => window.__pc.done.includes('d2b'), null, { timeout: 15000 });
+  check('downloading the same loop again adds no copy', (await page.evaluate(() => Store.data.backgrounds.length)) === 4 && (await page.textContent('#toast')).includes('already in the library'), await page.textContent('#toast'));
   // A file that isn't a video: reported, holding folder still released.
   await send({ id: 'd3', state: 'ready', name: 'Broken.mov', files: [{ path: '/x/Broken.mov', name: 'Broken.mov', size: 1, url: M + 'JesusLovesMe.txt' }] });
   await page.waitForFunction(() => window.__pc.done.includes('d3'), null, { timeout: 15000 });

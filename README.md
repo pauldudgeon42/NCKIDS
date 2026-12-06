@@ -30,6 +30,8 @@ The box marked **On the TV** always shows exactly what the kids are seeing. On t
 
 When a video finishes, the screen fades back to the moving background on its own.
 
+**Changing things on the fly (Present mode):** drag a slide to a new spot within its song or lesson, or point at a slide and click its × to hide it for this playlist. **Order changed · Reset** at the top of the item puts it back. To change the order of the service, drag items in the list on the left. What's on the TV stays put while you do this.
+
 **Running it from a phone:** click **Phone** at the top of the Mac app, then **Turn on phone remote**. Point the phone's camera at the QR code and tap the link, or type the address shown into the phone's browser and enter the 4-digit code. Nothing to install. The phone must be on the **same Wi-Fi** as the Mac.
 - **Remote:** what's on the TV, what's up next, a big **Next** button, and Back / Clear / Black / Logo. Timer and video controls appear when one is running.
 - **Playlist:** done / now / up next. Tap an item to see its slides, and tap a slide to put it on the TV. You can switch playlists here too.

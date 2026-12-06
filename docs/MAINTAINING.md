@@ -78,6 +78,19 @@ GitHub sometimes has no Mac machines free, and the build-mac job waits and then 
 - **Actions → Mac app → Run workflow:** pick the branch, and either choose the other Mac machine type, or tick **backup_build**. The backup builds the Apple Silicon app on Linux and signs it with rcodesign. It shows up as **NC-Kids-Presenter-mac-arm64-backup**, a .zip: unzip it and drag the app into Applications.
 - To change the default machine type, set the repository variable `MAC_RUNNER` to `macos-latest` or `macos-15-intel`.
 
+### Duplicates
+
+- Each video, background and lesson slide gets a **fingerprint** (`fp`): its size plus a SHA-256 of its first and last 256 KB. `Media.fingerprint()` works it out in the browser. The Mac app does the same on disk (`fs:fingerprint` in `desktop/main.js`), and the self-check confirms both give the same answer. Fingerprints for older items are worked out the first time they're needed, then kept in library.json.
+- `importVideos`, `importBackgrounds`, `addLessonSlides`, `importLesson` and `importPdfLesson` copy the file in, compare fingerprints, and drop the new copy if it's already there (reported as `skipped`, or `lesson.duplicate`).
+- Plan import matches by Planning Center attachment id first, then by fingerprint. A changed file replaces the old one's file in place, so the video or lesson keeps its id and playlists keep working.
+- **Settings → Library → Find duplicates** (`findDuplicates` / `mergeDuplicates` in `js/app.js`) groups by fingerprint, keeps the oldest, repoints playlist items, song backgrounds, per-item backgrounds and the default background, then deletes the extra files.
+
+### Rearranging in Present mode
+
+- A playlist item can carry `slideOrder` (indexes into its normal slides, left out = hidden) and `slideBase` (how many normal slides there were). `slidesFor()` applies it; if the song or lesson has since changed, `slideBase` no longer matches and the normal order comes back. The lesson or song itself is never changed.
+- `setSlideOrder()` keeps `P.live` / `P.last` on the same slide. `moveItem()` does the same for whole items (the left-hand list uses the shared `sortable()` helper).
+- `tests/dupes-reorder-test.js` covers both features.
+
 ### Things that work in Chrome but not in the Mac app
 
 - **`window.prompt()` doesn't exist in Electron.** It returns null without showing anything. Use `askText()` in `js/app.js` (the app's own pop-up). `alert()` and `confirm()` do work. `tests/e2e.js` makes `prompt()` throw, so a new one gets caught.
@@ -151,6 +164,7 @@ node e2e.js                   # imports everything, builds a playlist, runs it o
 ```
 
 `node ui-audit.js [1280x800 …]` fills a demo library, visits every screen at a few window sizes, saves screenshots to `tests/shots/audit-*.png`, and lists overlapping, cut-off or tiny elements. Run it after changing the look.
+`node dupes-reorder-test.js` checks duplicate detection on every import path, Find duplicates, and rearranging, hiding and resetting slides and items in Present mode while something is live.
 `node lyrics-test.js` checks the lyric cleanup on chord-chart cases (no browser needed).
 `node procontent-test.js` checks adding ProContent downloads to Backgrounds (packs, single loops, unplayable files, the ProContent tag and search).
 `node remote-test.js` checks the phone remote (pairing, refusing unpaired phones, Next/Back/Clear/Black, tapping slides, timers, switching playlists, New code, Turn off).
