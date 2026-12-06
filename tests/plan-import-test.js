@@ -115,6 +115,17 @@ const FILES = { f1: 'Slide1.jpg', f2: 'Slide2.jpg', f10: 'Slide10.jpg', p1: 'Les
   const after = await page.evaluate(() => [Store.data.lessons.length, Store.data.videos.length, Store.data.songs.length, Store.data.playlists.length].join('/'));
   console.log('lessons/videos/songs/playlists before', before, 'after update', after);
   check('video downloaded and imported', await page.evaluate(() => Store.data.videos.some((v) => v.title === 'Memory verse video' && /\.mp4$/.test(v.path))));
+  check('updating without changes adds nothing', before === after);
+  // Planning Center says the files were updated, but they're the same files (and the video is also listed twice)
+  for (const a of DATA['/service_types/77/plans/900/all_attachments'].data) a.attributes.updated_at = '2026-12-01T00:00:00Z';
+  DATA['/service_types/77/plans/900/all_attachments'].data.push(Object.assign(JSON.parse(JSON.stringify(DATA['/service_types/77/plans/900/all_attachments'].data.find((x) => x.id === 'v1'))), { id: 'v1b' }));
+  await page.click('#pl-pco-update');
+  await page.waitForSelector('#plan-go:not([disabled])');
+  await page.click('#plan-go');
+  await page.waitForFunction(() => !document.querySelector('#modal').classList.contains('show'), null, { timeout: 60000 });
+  const after2 = await page.evaluate(() => [Store.data.lessons.length, Store.data.videos.length, Store.data.songs.length, Store.data.playlists.length].join('/'));
+  check('"updated" files that are the same don’t make copies', after2 === before, `${before} → ${after2}`);
+  check('the playlist still has one video item for it', await page.evaluate(() => Store.data.playlists[0].items.filter((i) => i.type === 'video').length) === 1);
   check('used one plan-wide call, not one per item', calls.filter((c) => c.includes('all_attachments')).length >= 1 && !calls.some((c) => /items\/4\/attachments$/.test(c)));
   errors.push(...fails);
   console.log('downloads:', calls.filter((c) => c.endsWith('/open') && !c.includes('all_attachments')).length, '| ERRORS:', errors.length ? errors : 'none');

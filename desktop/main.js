@@ -243,6 +243,24 @@ function registerIpc() {
     const file = inLibrary(rel); await ensureDir(file);
     await fsp.copyFile(src, file); return rel;
   });
+  // A file's fingerprint: its size plus a hash of its first and last 256 KB. Cheap even for
+  // big videos, and the same file always gets the same one (js/media.js does the same in a browser).
+  ipcMain.handle('fs:fingerprint', async (e, rel) => {
+    const CH = 262144;
+    const fh = await fsp.open(inLibrary(rel), 'r');
+    try {
+      const { size } = await fh.stat();
+      const head = Buffer.alloc(Math.min(CH, size));
+      await fh.read(head, 0, head.length, 0);
+      let tail = Buffer.alloc(0);
+      if (size > CH) {
+        const start = Math.max(CH, size - CH);
+        tail = Buffer.alloc(size - start);
+        await fh.read(tail, 0, tail.length, start);
+      }
+      return size + ':' + require('crypto').createHash('sha256').update(head).update(tail).digest('hex').slice(0, 24);
+    } finally { await fh.close(); }
+  });
   ipcMain.handle('fs:remove', async (e, rel) => { await fsp.rm(inLibrary(rel), { recursive: true, force: true }); return true; });
   ipcMain.handle('fs:list', async (e, rel) => {
     try { return await fsp.readdir(inLibrary(rel)); } catch (err) { return []; }
@@ -438,6 +456,19 @@ async function runSmokeTest(win) {
         const pdf = await (await fetch('app://local/desktop/selftest.pdf')).arrayBuffer();
         r.pdfPages = (await Media.pdfPages({ data: pdf })).length;
       } catch (e) { r.pdfError = [e && e.name, e && e.message, e && e.details, navigator.userAgent].join(' | '); }
+      // Duplicate check: the Mac app's fingerprint must match the browser way of working it out.
+      try {
+        const bytes = new Uint8Array(700000).map((_, i) => (i * 7919) % 251);
+        const fpPath = await Store.writeFile('media/selftest-fp.bin', new Blob([bytes]));
+        const native = await NCDesktop.fs.fingerprint(fpPath);
+        const CH = 262144, head = bytes.slice(0, CH), tail = bytes.slice(Math.max(CH, bytes.length - CH));
+        const all = new Uint8Array(head.length + tail.length); all.set(head); all.set(tail, head.length);
+        const h = new Uint8Array(await crypto.subtle.digest('SHA-256', all));
+        const web = bytes.length + ':' + Array.from(h, (b) => b.toString(16).padStart(2, '0')).join('').slice(0, 24);
+        r.fingerprintMatch = native === web;
+        if (!r.fingerprintMatch) r.fingerprints = [native, web];
+        await Store.remove(fpPath);
+      } catch (e) { r.fingerprintError = String(e && e.message || e); }
       await Output.open();
       await new Promise((res) => setTimeout(res, 1500));
       r.tvOpen = Output.isOpen();
@@ -495,7 +526,7 @@ async function runSmokeTest(win) {
     } catch (e) { results.pcError = String((e && e.stack) || e); }
     const ok = results.desktop && results.libraryOpen && results.readBack === 'hello library' && results.served === 'hello library' &&
       results.rangeStatus === 206 && results.rangeText === 'library' && results.libraryJson && results.removed && results.secretRoundTrip &&
-      results.tvOpen && results.setupHidden && results.pdfPages === 1 &&
+      results.tvOpen && results.setupHidden && results.pdfPages === 1 && results.fingerprintMatch &&
       results.remotePage && results.remotePaired && results.remoteRefused && results.remoteCmd && results.remoteEvents && results.remoteStatus &&
       results.pcWindow && results.pcSignedIn && results.pcCookieKept && results.pcBackgrounds === 'Selftest Loop:video:true,Selftest Still:image:true,Smoke Loop:video:true' &&
       errors.length === 0;

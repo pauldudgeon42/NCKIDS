@@ -19,6 +19,7 @@ contextBridge.exposeInMainWorld('NCDesktop', {
     writeBytes: (rel, bytes) => ipcRenderer.invoke('fs:writeBytes', rel, bytes),
     copyIn: (src, rel) => ipcRenderer.invoke('fs:copyIn', src, rel),
     remove: (rel) => ipcRenderer.invoke('fs:remove', rel),
+    fingerprint: (rel) => ipcRenderer.invoke('fs:fingerprint', rel),
     list: (rel) => ipcRenderer.invoke('fs:list', rel),
     url: (rel) => 'nclib://library/' + enc(rel),
   },

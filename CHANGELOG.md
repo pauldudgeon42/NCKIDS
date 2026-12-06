@@ -3,6 +3,21 @@
 Plain-English notes on what changed in each version. Newest first.
 Version numbers: **major.minor.fix**. A new minor number means new features, and a new fix number means bug fixes only.
 
+## v1.5.0: no more duplicates, rearrange on the fly (December 2026)
+
+**No more duplicates**
+- Videos, backgrounds and lesson pictures are recognized by their contents, not their names. Importing something that's already in the library (by hand, dragged in, from ProContent or from a Planning Center plan) uses the copy that's there and says so, instead of adding another.
+- A lesson made from exactly the same pictures as an existing one opens that lesson instead of making a copy. Adding pictures a lesson already has skips them.
+- Planning Center: a file listed twice on one item is downloaded once. A file that Planning Center marks as "updated" but hasn't really changed is reused. A file that really did change replaces the old copy instead of sitting next to it.
+- **Settings → Library → Find duplicates** cleans up copies that are already in the library. It keeps one of each and points every playlist, song and setting at it.
+
+**Rearrange on the fly (Present mode)**
+- **Drag a slide** to a new spot within its song or lesson. The new order is for this playlist only, so the lesson itself isn't changed.
+- **Hide a slide** for this playlist with the × that appears when you point at it.
+- **Order changed · Reset** at the top of the item puts it back.
+- **Drag items in the left-hand list** to change the running order.
+- Whatever is on the TV stays on the TV while you rearrange, Next follows the new order, and the phone remote sees it too.
+
 ## v1.4.0: polish and ProContent sign-in (November 2026)
 
 **ProContent**

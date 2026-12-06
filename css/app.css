@@ -604,3 +604,25 @@ html.desktop .desktop-only { display: inline-flex !important; }
 /* Song editor slide previews: words scale with the preview, like on the TV */
 .se-slide { container-type: inline-size; }
 .se-text { font-size: clamp(10px, 5.4cqw, 18px); }
+
+/* ---------- Present: rearranging on the fly ---------- */
+#present-items li[draggable="true"] { cursor: grab; }
+#present-items li.dragging { opacity: .4; }
+#present-items li.drop-before { box-shadow: 0 -3px 0 var(--accent); }
+.slide-grid.arrangeable .slide-card { cursor: grab; position: relative; }
+.slide-grid.arrangeable .slide-card:active { cursor: grabbing; }
+.slide-grid .slide-card.dragging { opacity: .35; }
+.slide-grid.arrangeable .slide-card.drop-before { box-shadow: -4px 0 0 var(--accent); }
+.slide-hide {
+  position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; border-radius: 999px; border: 0;
+  display: grid; place-items: center; background: rgba(0, 0, 0, .62); color: #fff; cursor: pointer;
+  opacity: 0; transition: opacity .15s; z-index: 2;
+}
+.slide-card:hover .slide-hide, .slide-hide:focus-visible { opacity: 1; }
+.slide-card.live .slide-hide { display: none; }
+.slide-hide:hover { background: var(--danger); }
+.order-chip {
+  margin-left: auto; border: 0; border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 12px; font-weight: 700;
+  background: var(--accent-soft); color: var(--accent-text); cursor: pointer;
+}
+.order-chip:hover { box-shadow: inset 0 0 0 1px var(--accent-ring); }
