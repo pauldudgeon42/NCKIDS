@@ -520,7 +520,9 @@ async function runSmokeTest(win) {
       procontent.site.webContents.downloadURL('http://127.0.0.1:8799/pack.zip');
       for (let i = 0; i < 60 && !(await bgs()).includes('Selftest Still'); i++) await new Promise((r) => setTimeout(r, 250));
       procontent.site.webContents.downloadURL('http://127.0.0.1:8799/loop.mp4');
-      for (let i = 0; i < 60 && !(await bgs()).includes('Smoke Loop'); i++) await new Promise((r) => setTimeout(r, 250));
+      // The single loop is the same video as the one in the pack, so it must not be added again.
+      for (let i = 0; i < 60 && !/already in the library/.test(await js(`document.querySelector('#toast').textContent`)); i++) await new Promise((r) => setTimeout(r, 250));
+      results.pcDuplicateSkipped = /already in the library/.test(await js(`document.querySelector('#toast').textContent`));
       results.pcBackgrounds = await bgs();
       procontent.window.close();
     } catch (e) { results.pcError = String((e && e.stack) || e); }
@@ -528,7 +530,7 @@ async function runSmokeTest(win) {
       results.rangeStatus === 206 && results.rangeText === 'library' && results.libraryJson && results.removed && results.secretRoundTrip &&
       results.tvOpen && results.setupHidden && results.pdfPages === 1 && results.fingerprintMatch &&
       results.remotePage && results.remotePaired && results.remoteRefused && results.remoteCmd && results.remoteEvents && results.remoteStatus &&
-      results.pcWindow && results.pcSignedIn && results.pcCookieKept && results.pcBackgrounds === 'Selftest Loop:video:true,Selftest Still:image:true,Smoke Loop:video:true' &&
+      results.pcWindow && results.pcSignedIn && results.pcCookieKept && results.pcBackgrounds === 'Selftest Loop:video:true,Selftest Still:image:true' && results.pcDuplicateSkipped &&
       errors.length === 0;
     clearTimeout(timer);
     done(ok ? 0 : 1);
