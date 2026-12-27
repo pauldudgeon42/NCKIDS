@@ -1,0 +1,36 @@
+{
+  "name": "gullwick-house",
+  "productName": "Night at Gullwick House",
+  "version": "1.0.0",
+  "description": "A point-and-click mystery where the answer changes every night.",
+  "main": "desktop/main.js",
+  "author": "Gullwick House",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "smoke": "electron . --smoke-test",
+    "test": "node tests/case-test.js",
+    "dist:mac": "electron-builder --mac --universal --publish never"
+  },
+  "devDependencies": {
+    "electron": "^39.2.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.gullwickhouse.game",
+    "productName": "Night at Gullwick House",
+    "artifactName": "Night-at-Gullwick-House-${version}-mac.${ext}",
+    "files": ["index.html", "css/**", "js/**", "fonts/**", "desktop/**", "build/icon.png", "package.json"],
+    "directories": { "buildResources": "build", "output": "dist" },
+    "mac": {
+      "category": "public.app-category.adventure-games",
+      "target": [{ "target": "dmg", "arch": ["universal"] }],
+      "identity": "-",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false
+    },
+    "dmg": { "title": "Night at Gullwick House" },
+    "publish": null
+  }
+}
