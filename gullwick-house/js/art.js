@@ -207,6 +207,7 @@
   const standing = (id, cls = 'fig') => svg(g(e(160, 782, 120, 16, '#0a0614', 0, 'opacity=".5"') + figure(id), 'filter="url(#ink2)"'), '0 0 320 806', cls);
 
   /* ---------- icons on a 100 × 100 sheet ---------- */
+  const GILT = '#dcb76c', gilt = (d, k = GILT) => `<path class="gl" d="${d}" fill="none" stroke="${k}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>`;
   const I = {
     hatpin: () => l('M22 82L70 26', '#9aa8b4', 6) + l('M22 82L70 26', INK, 2) + c(75, 21, 12, '#b3405a', 4) + c(71, 17, 3, '#fff', 0),
     poker: () => l('M16 92L74 26', INK, 11) + l('M16 92L74 26', '#6b7482', 5) + l('M30 76q-16 -2 -14 -16', INK, 10) + l('M30 76q-16 -2 -14 -16', '#6b7482', 4) + c(80, 19, 10, 'url(#brass)', 4) + l('M66 26l14 12', INK, 9) + l('M66 26l14 12', '#c2913f', 4),
@@ -272,26 +273,44 @@
     torch: () => p('M44 40L84 74L74 86L34 52Z', '#59616e', 4) + p('M24 44L48 22L56 36L38 58Z', 'url(#brass)', 4) + p('M24 44L48 22L34 2L2 28Z', '#ffe9a8', 0, 'opacity=".85"') + r(56, 58, 8, 8, '#b3303f', 2.500),
     charm: () => p('M14 40Q50 58 86 40Q80 82 50 82Q20 82 14 40Z', '#b3303f', 4) + p('M20 44Q50 60 80 44L77 56Q50 68 23 56Z', '#fff', 3) + l('M35 52v10M50 55v11M65 52v10', INK, 2.500) + l('M80 16l4 10l10 4l-10 4l-4 10l-4 -10l-10 -4l10 -4Z', '#e0a83e', 4),
     handbook: () => p('M22 12H78V88H22Z', '#4d3a6a', 4) + p('M22 12H32V88H22Z', '#35264d', 4) + e(55, 42, 17, 11, '#fbf3e2', 3.500) + c(55, 42, 6, INK, 0) + l('M42 66H68M46 74H64', '#d9b56a', 4),
-    // places in the interface
-    book: () => p('M16 14H78Q86 14 86 24V88H26Q16 88 16 78Z', '#7d2436', 4) + p('M26 78H86V88H26Q18 88 18 82T26 78Z', '#f0e4c6', 3.500) + r(34, 28, 36, 20, '#f0e4c6', 3) + l('M40 38H64', INK, 3.500),
-    map: () => p('M8 22L36 12L64 22L92 12V78L64 88L36 78L8 88Z', '#e5d5ac', 4) + l('M36 12V78M64 22V88', INK, 3) + l('M18 66q10 -20 24 -12t20 -14', '#b3303f', 4, 'stroke-dasharray="7 6"') + l('M66 32l12 12M78 32L66 44', '#b3303f', 5),
-    accuse: () => p('M8 54H36L42 44C50 36 60 36 66 38L92 42Q98 50 90 54L62 56L70 60Q74 70 64 72L58 84Q40 94 30 82L8 82Z', '#f0c6a4', 4) + r(4, 48, 14, 40, '#24707a', 4),
-    door: () => r(24, 8, 52, 84, '#7a4426', 4) + r(33, 18, 34, 28, '#94562f', 3) + r(33, 54, 34, 28, '#94562f', 3) + c(68, 52, 4, 'url(#brass)', 2.500),
-    eye: () => p('M6 50Q50 10 94 50Q50 90 6 50Z', '#fbf3e2', 4.500) + c(50, 50, 17, '#24707a', 4) + c(50, 50, 7, INK, 0) + c(56, 44, 4, '#fff', 0),
-    menu: () => l('M20 28H80M20 50H80M20 72H80', '#f0e4c6', 8),
-    lock: () => p('M30 46V32A20 20 0 0 1 70 32V46', 'none', 12) + l('M30 46V32A20 20 0 0 1 70 32V46', '#8b9bab', 5) + r(20, 44, 60, 46, 'url(#brass)', 4, 6) + p('M50 58a7 7 0 0 1 4 12l3 12h-14l3 -12a7 7 0 0 1 4 -12Z', INK, 0),
+    bulb: () => p('M50 10C28 10 20 32 32 48Q39 57 39 66H61Q61 57 68 48C80 32 72 10 50 10Z', '#ffe2a0', 4) + l('M42 62L40 42L47 50L50 38L53 50L60 42L58 62', '#b3521c', 2.5) + r(39, 66, 22, 20, '#c2913f', 4) + l('M39 73H61M39 80H61', INK, 2.5),
+    // buttons: thin gilt lines
+    book: () => gilt('M50 26C40 18 24 18 12 22V78C24 74 40 74 50 82C60 74 76 74 88 78V22C76 18 60 18 50 26ZM50 26V82M22 34Q32 32 40 36M22 46Q32 44 40 48M60 36Q68 32 78 34M60 48Q68 44 78 46'),
+    map: () => gilt('M10 24L37 14L63 24L90 14V76L63 86L37 76L10 86ZM37 14V76M63 24V86') + gilt('M18 66q8 -18 14 -14M44 44q8 -8 12 2M70 40l10 10M80 40l-10 10', '#e2664e'),
+    accuse: () => gilt('M8 44H20V80H8ZM20 48L34 46L44 34Q50 28 54 34Q56 40 50 46H84Q92 46 92 52Q92 58 84 58H60M60 58Q68 58 66 65Q64 70 56 69Q62 72 58 78Q54 82 46 80H34L20 76'),
+    door: () => gilt('M24 90V34Q24 10 50 10Q76 10 76 34V90ZM14 90H86M34 90V38Q34 20 50 20Q66 20 66 38V90M50 20V90') + `<circle cx="58" cy="58" r="3.5" fill="${GILT}"/>`,
+    eye: () => gilt('M8 50Q50 12 92 50Q50 88 8 50ZM50 34A16 16 0 1 0 50 66A16 16 0 1 0 50 34M50 6V14M26 12L30 20M74 12L70 20') + `<circle cx="50" cy="50" r="6" fill="${GILT}"/>`,
+    menu: () => gilt('M18 30H82M26 50H74M18 70H82'),
+    lock: () => gilt('M32 44V32Q32 14 50 14Q68 14 68 32V44M22 44H78V88H22ZM50 60A5 5 0 1 0 50 70A5 5 0 1 0 50 60M50 70V78'),
+    speech: () => gilt('M12 20H88V68H50L32 86V68H12ZM26 36H74M26 50H60'),
   };
-  const icon = (k, v, cls = 'ico') => svg(g(I[k](v), ''), '-4 -4 108 108', cls);
-  const clueIcon = k => {
-    const f = { topic: () => icon(k.value), tone: () => icon(k.value), worry: () => por(k.who, 'ico por'), mag: () => icon(k.trait, k.value), fate: () => icon(k.value), grudge: () => icon(k.value), absent: () => por(k.who, 'ico por'), not: () => por(k.who, 'ico por'), pointed: () => por(k.who, 'ico por'), firm: () => por(k.who, 'ico por'), trait: () => icon(k.trait, k.value), touch: () => icon(k.value), level: () => icon('level', k.value), way: () => icon('way', k.value), noise: () => icon('noise', k.value), mark: () => icon('mark', k.value), size: () => icon('list'), metal: () => icon('list'), state: () => icon('state', k.value), secret: () => icon('secret'), tool: () => icon(k.tool), item: () => icon(k.item) };
+  /* ---------- the finished pictures: modelled, lit and inked, one small file each ---------- */
+  const PICS = new Set(`astrolabe atlas bath bird biscuit candle charm clock cocoa egg engine envelope fate_kept fate_sold fountain glass globe glove_damp glove_dusty
+    glove_oily grudge_angry grudge_fond gull hair_dark hair_red hair_silver hand_left hand_right handbook hatpin height_short height_tall horn icepick item_code item_key
+    item_sheet kettle key lantern last_false last_true letter level_ground level_out level_up mag magnet mark_clean mark_picked mark_prised metal_false metal_true palette
+    picks poker quiet scent_lavender scent_peppermint scent_pipe-smoke secret_brine secret_crane secret_odette secret_pottle secret_quill secret_rory secret_sable
+    secret_thrupp shoes_hobnail shoes_rubber shoes_smooth size_big size_small state_empty state_occupied state_pair state_passed state_unclear tiara timer_hair_dark
+    timer_hair_red timer_hair_silver timer_hand_left timer_hand_right timer_height_short timer_height_tall timer_place_guest timer_place_staff timer_scent_lavender
+    timer_scent_peppermint timer_scent_pipe-smoke tone_promise tone_threat topic_future topic_money topic_past torch wedge_kept wedge_sold why_blackmail why_bribe why_debt
+    why_dream why_justice why_profit why_reclaim why_rescue why_ruin why_sabotage`.split(/\s+/));
+  const file = (k, v) => (v === undefined || v === '' ? k : `${k}_${v}`).replace(/ /g, '-');
+  const pic = (src, cls, alt = '') => `<img src="img/${src}.webp" class="${cls}" alt="${alt}" draggable="false">`;
+  const icon = (k, v, cls = 'ico') => { const f = file(k, v); if (PICS.has(f)) return pic('props/' + f, cls); if (!I[k]) throw Error('No picture called ' + f); return svg(I[k](v), '0 0 100 100', cls); };
+  const por = (id, cls = 'por') => pic(`people/${id}-head`, cls), bust = (id, cls = 'por') => pic(`people/${id}-face`, cls);
+  const fig = (id, cls = 'fig') => pic('people/' + id, cls);
+  /* Which picture goes with a clue. Things people say show the person who said them; things a thief passed on show a letter. */
+  const clueIcon = (k, last) => {
+    const by = t => icon(t, k.value), told = () => icon('letter');
+    const f = { topic: () => by('topic'), tone: () => by('tone'), trait: () => by(k.trait), touch: () => by('glove'), mark: () => by('mark'), level: () => k.from ? told() : by('level'), size: () => k.from ? told() : by('size'),
+      metal: () => k.from ? told() : by(last ? 'last' : 'metal'), state: () => icon('state', k.two ? 'pair' : k.value), mag: () => icon('timer_' + k.trait, k.value), fate: () => by(k.from ? 'wedge' : 'fate'),
+      grudge: () => k.from ? told() : by('grudge'), secret: () => icon('secret', k.who), tool: () => icon(k.tool), item: () => icon('item', k.item) };
     return (f[k.type] || (() => por(k.who, 'ico por')))();
   };
+  const preload = () => { const L = [...PICS].map(f => 'props/' + f); const next = () => { const f = L.shift(); if (!f) return; const i = new Image(); i.onload = i.onerror = () => setTimeout(next, 20); i.src = `img/${f}.webp`; }; next(); next(); };
 
   /* Turn a drawing into an image once and reuse it: the browser only has to ink it a single time. */
   const urls = {};
   const url = (key, make) => urls[key] || (urls[key] = URL.createObjectURL(new Blob([make().replace(/^<svg([^>]*)>/, (m, a) => { const vb = /viewBox="([^"]+)"/.exec(a)[1].split(' '); return `<svg${a} width="${vb[2]}" height="${vb[3]}">${defsInner}`; })], { type: 'image/svg+xml' })));
   const img = (key, make, cls = '', alt = '') => `<img src="${url(key, make)}" class="${cls}" alt="${alt}" draggable="false">`;
-  const por = (id, cls = 'por') => img('por-' + id, () => portrait(id), cls);
-  const fig = (id, cls = 'fig') => img('fig-' + id, () => standing(id), cls);
-  window.Art = { lady, admiral, url, img, por, fig, INK, p, r, c, e, l, g, at, poly, hatch, dark, glow, rep, rnd, defs, svg, portrait, standing, figure, dog, icon, clueIcon, I };
+  window.Art = { PICS, preload, bust, lady, admiral, url, img, por, fig, INK, p, r, c, e, l, g, at, poly, hatch, dark, glow, rep, rnd, defs, svg, portrait, standing, figure, dog, icon, clueIcon, I };
 })();
