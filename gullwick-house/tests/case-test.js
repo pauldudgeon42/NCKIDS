@@ -2,7 +2,8 @@
    Run: node tests/case-test.js [how many seeds] [starting at] */
 const Case = require('../js/case.js'), D = require('../js/data.js'), assert = require('assert');
 const N = +process.argv[2] || 500, FROM = +process.argv[3] || 0;
-const times = { 1: [], 2: [], 3: [], 4: [], 5: [] }, tally = { who: {}, how: {}, where: {}, why: {}, magpie: {}, wanted: {} };
+const times = { 1: [], 2: [], 3: [], 4: [], 5: [] }, tally = { who: {}, how: {}, where: {}, why: {}, magpie: {}, wanted: {}, tip: {} };
+const short = {}, count = (k, hit) => { const q = short[k] = short[k] || [0, 0]; q[0] += hit; q[1]++; };   // how well a player would do by skipping the detecting
 const levelOf = r => D.ROOMS[r].level;
 
 /* A plodding detective: looks at everything in each room, asks everything, and solves puzzles once they can be solved. */
@@ -48,6 +49,16 @@ function story(c, tag) {
   const hall = inn.find(s => at(s) === 'hall'); if (hall) assert(inn.some(s => at(s) === 'hall' && c.clue['heard:' + s].type === 'way'), tag + ': the thief ran past somebody who never mentioned it');
   assert(!(D.TREASURES[c.treasure].big && D.HIDES[c.hide].slim), tag + ': the treasure does not fit');
   if (c.liar) assert(c.clue['secret:' + c.liar].room === c.truth, tag + ': the secret is in the wrong room');
+  // The thief's leavings, and a key hidden after nine, only turn up in rooms where nothing says that nobody came, or that somebody was sitting there.
+  for (const k of Object.values(c.clue)) if (['trait', 'touch', 'topic'].includes(k.type) || k.id === 'item:key') assert(k.room === 'gallery' || ['passed', 'unclear'].includes(c.state[k.room]), `${tag}: ${k.id} in a room that says otherwise`);
+  assert(c.state[c.clue.touch.room] !== 'passed', tag + ': the glove gives the hiding room away');
+  for (let p = 0; p < 6; p++) assert(!c.locked || !c.homes(p)[c.locked], tag + ': somebody is standing in the locked room');
+  assert(c.truth !== 'hall', tag + ': dancing on the telephone');
+  for (const [room, v] of Object.entries(c.state)) if (v === 'occupied') { const n = inn.filter(s => at(s) === room).length; assert(n > 0 && (n === 2) === !!c.clue['state:' + room].two, tag + ': the room counts the wrong number of people'); }
+  // The thief's story can always be shown to be a lie, or else the marks are all there is, and everybody they name says so.
+  const lie = c.alibi[c.culprit]; if (lie.with) assert(c.clue['alibi:' + lie.with].with !== c.culprit && c.clue['confront:' + lie.with].type === 'firm', tag + ': the thief has a real alibi');
+  assert(c.state[lie.room] === 'empty' || lie.with || c.clue['heard:' + c.culprit].type === 'noise', tag + ': nothing gives the thief away');
+  for (const s of [c.week.magpie, c.week.twin]) if (c.cast.includes(s) && s !== c.culprit) assert(!Case.toldOn(c, s), tag + ': the Magpie pointed at the thief');
   if (c.night > 1 && !c.last) assert.strictEqual(D.WHYS[c.why].topic, c.traits[c.culprit].worry, tag + ': the reason does not suit the thief');
 }
 /* And does the week? */
@@ -57,7 +68,13 @@ function week(w, tag) {
     const c = w.nights[n], p = w.nights[n - 1];
     assert(!caught.slice(0, n - 1).some(s => c.cast.includes(s)), tag + ': a caught thief came back'); assert(c.cast.includes(w.magpie), tag + ': the Magpie was not there to wind the timer');
     for (const s of c.cast) for (const t of ['hand', 'scent', 'hair', 'height', 'worry']) assert.strictEqual(c.traits[s][t], w.who[s][t], tag + ': somebody changed overnight');
-    const tip = w.talk[n] && w.talk[n].not; if (tip) assert(c.cast.includes(tip) && tip !== w.magpie, tag + ': a tip about somebody who was not there');
+    const tip = w.talk[n] && w.talk[n].not; if (tip) assert(c.cast.includes(tip) && ![w.magpie, w.twin, c.culprit].includes(tip) && Case.standing(w, n + 1).includes(tip), tag + ': a tip about the wrong person');
+    if (n < 4) { const k = Object.keys(w.talk[n])[0]; tally.tip[k] = (tally.tip[k] || 0) + 1; }
+    if (n < 5) assert(c.liar !== w.magpie, tag + ': the Magpie owned up to a secret early');
+    const page = Case.standing(w, n).length; assert(page >= [0, 8, 3, 3, 2, 2][n], `${tag}: only ${page} names left on the Magpie’s page on night ${n}`);
+    // Even with every fuse box opened, everybody looked over, every tip taken and every bit of gossip heard, there's still a question on the last night.
+    const facts = []; for (let k = 1; k < n; k++) { const t = w.talk[k]; facts.push('mag:' + w.timers[k - 1]); if (t.not) facts.push('not:' + t.not); if (t.sign) facts.push('mag:' + t.sign); for (const s of w.nights[k].cast) if (Case.toldOn(w.nights[k], s)) facts.push(`pointed:${s}:${k}`); }
+    assert(Case.magpieBoard(c, facts, Object.keys(w.who)).left.length > 1, `${tag}: the Magpie is known before night ${n}`);
     if (p) assert(p.hide !== c.hide && p.tool !== c.tool, tag + ': same again'); if (c.liar) assert(![1, 2, 3, 4].some(k => k < n && w.nights[k].liar === c.liar), tag + ': the same secret twice');
     const b = Case.magpieBoard(c, w.timers.slice(0, n).map(a => 'mag:' + a), c.cast); assert(b.left.includes(w.magpie), tag + ': ruled out the Magpie'); if (n === 1) assert(b.left.length > 1, tag + ': the first timer gives it away');
     assert(Case.timeline(c).flatMap(e => e.proof).every(id => c.clue[id]), tag + ': a step with no such clue');
@@ -81,11 +98,18 @@ for (let i = FROM; i < FROM + N; i++) for (let night = 1; night <= 5; night++) {
   for (const a of ids) for (const b of ids) if (a < b) { const r = Case.relate(c, a, b); if (r) for (const [col, id] of r.cross) assert(id !== { who: c.culprit, how: c.tool, where: c.hide, why: c.why }[col], `${tag} pin ${r.id} crosses out the truth`); }
   assert(!c.locked || c.clue['item:key'].room !== c.locked, tag + ' key locked in its own room');
   const lied = c.cast.filter(s => c.state[c.alibi[s].room] === 'empty');
-  assert.deepStrictEqual(lied.sort(), [c.culprit, c.liar].filter(Boolean).sort(), tag + ' liars');
+  assert(lied.every(s => s === c.culprit || s === c.liar) && (!c.liar || lied.includes(c.liar)), tag + ' liars');
+  // Shortcuts. None of these should beat a proper investigation.
+  const den = D.HIDES[c.hide].room, passed = Object.keys(c.state).filter(r => c.state[r] === 'passed'), bare = passed.filter(r => !Object.values(c.clue).some(k => k.room === r && k.type === 'trait'));
+  count('hidden in the in-and-out room with nothing of the thief’s in it', bare.length === 1 ? bare[0] === den : passed.includes(den) ? 1 / passed.length : 0);
+  const lone = c.cast.filter(s => !c.alibi[s].with), hush = lone.filter(s => c.clue['heard:' + s].type === 'gossip'), pool = hush.length ? hush : lone.length ? lone : c.cast;
+  count(`night ${night}: the thief is the lone guest with only gossip`, pool.includes(c.culprit) ? 1 / pool.length : 0);
+  if (night > 1 && night < 5) count(`night ${night}: the thief wasn’t there the night before`, c.week.away[night - 1].includes(c.culprit));
   assert.strictEqual(JSON.stringify(Case.make('T' + i, night).clue), JSON.stringify(c.clue), 'same seed, same case');
   const p = play(c, R); assert(p.r.solved, tag + ' plodder stuck'); times[night].push([p.t, c.minutes]);
   for (const [k, v] of [['who', c.culprit], ['how', c.tool], ['where', c.hide], [night === 5 ? 'wanted' : 'why', c.why], ...(night === 5 ? [['magpie', c.culprit]] : [])]) tally[k][v] = (tally[k][v] || 0) + 1;
 }
+for (const k in short) console.log(`shortcut, ${k}: right ${(100 * short[k][0] / short[k][1]).toFixed(0)}% of the time`);
 console.log(`${N * 5} cases checked: one answer each, all solvable, and every story holds together.`);
 for (const n in times) { const t = times[n].map(x => x[0]).sort((a, b) => a - b), q = p => t[Math.floor(p * t.length)]; console.log(`night ${n}: plodding detective needs ${q(.1)} / ${q(.5)} / ${q(.9)} min; in time ${(100 * times[n].filter(([a, b]) => a <= b).length / t.length).toFixed(0)}% of nights`); }
 for (const k in tally) console.log(`${k}:`, Object.entries(tally[k]).sort().map(([a, b]) => `${a} ${(100 * b / Object.values(tally[k]).reduce((x, y) => x + y, 0)).toFixed(0)}%`).join(', '));

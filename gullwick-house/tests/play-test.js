@@ -33,8 +33,8 @@ async function solvePuzzle(pg, kind) {
 }
 
 /* Play one night honestly: look, ask, solve and pin until the notebook leaves one answer, then accuse. */
-async function night(pg, forcePuzzles) {
-  await tap(pg, 'begin'); const order = ['gallery', 'hall', 'library', 'study', 'attic', 'kitchen', 'conservatory', 'boathouse'];
+async function night(pg, first) {
+  await tap(pg, 'begin'); if (first) await first(); const order = ['gallery', 'hall', 'library', 'study', 'attic', 'kitchen', 'conservatory', 'boathouse'];
   const solvedYet = () => pg.evaluate(() => Case.infer(Game.C, new Set(Game.S.known), Game.S.searched).solved);
   const late = () => pg.evaluate(() => Game.S.late);
   for (let pass = 0; pass < 3 && !(await solvedYet()); pass++) for (const r of order) {
@@ -59,10 +59,11 @@ const parts = {
     const pg = await open(b); await start(pg, 'TESTRUN'); const got = [];
     for (let n = 1; n <= 5; n++) {
       if (n === 3) { await pg.reload(); await tap(pg, 'resume'); assert.strictEqual(await pg.evaluate(() => Game.S.night), 3, 'the save survives a reload'); }
-      got.push(await night(pg)); await shot(pg, 'win' + n); await tap(pg, 'after'); if (n === 5) break; if (n === 2 || n === 4) { await shot(pg, 'gadgets' + n); await tap(pg, 'deal'); await shot(pg, 'deal' + n); await tap(pg, 'next'); } else await pg.locator('[data-a=take]').first().click();
+      got.push(await night(pg, n === 3 && (async () => { await tap(pg, 'book'); await tap(pg, 'tab', 'magpie'); await tap(pg, 'seal', await pg.evaluate(() => Case.week(Game.S.seed).magpie)); await shot(pg, 'sealed'); await tap(pg, 'close'); }))); await shot(pg, 'win' + n);
+      if (n === 5) assert((await pg.textContent('.s-win')).includes('You knew all along'), 'the envelope is opened'); await tap(pg, 'after'); if (n === 5) break; if (n === 2 || n === 4) { await shot(pg, 'gadgets' + n); await tap(pg, 'deal'); await shot(pg, 'deal' + n); await tap(pg, 'next'); } else await pg.locator('[data-a=take]').first().click();
       await shot(pg, 'intro' + (n + 1));
     }
-    await pg.waitForSelector('.s-choice'); await shot(pg, 'choice'); await pg.reload(); await tap(pg, 'resume'); await tap(pg, 'fate', 'mercy'); await pg.waitForSelector('.s-end'); assert((await pg.textContent('#sheet')).includes('The Magpie is caught')); await shot(pg, 'end'); await tap(pg, 'endtitle'); await tap(pg, 'casebook'); assert((await pg.textContent('#sheet')).includes('5 cases solved')); await shot(pg, 'casebook');
+    await pg.waitForSelector('.s-choice'); await shot(pg, 'choice'); await pg.reload(); await tap(pg, 'resume'); await tap(pg, 'fate', 'mercy'); await pg.waitForSelector('.s-end'); assert((await pg.textContent('#sheet')).includes('The Magpie is caught')); assert.strictEqual(await pg.locator('.after li').count(), 2, 'the two who talked get an ending'); await shot(pg, 'end'); await tap(pg, 'endtitle'); await tap(pg, 'casebook'); assert((await pg.textContent('#sheet')).includes('5 cases solved')); await shot(pg, 'casebook');
     return [pg, `five nights won, ${got.filter(Boolean).length} of 5 fully proved before the ferry`];
   },
   async lose(b) {
@@ -76,7 +77,7 @@ const parts = {
     const pg = await open(b); await start(pg, 'PUZZLES'); await tap(pg, 'begin'); let n = 0;
     for (const [kind, room] of [['code', 'study'], ['letter', 'library'], ['cipher', 'attic'], ['piano', 'gallery'], ['wires', 'boathouse']]) for (let k = 0; k < 3; k++) {
       const seed = await pg.evaluate(([kind, k]) => { for (let i = k * 50; ; i++) { const c = Case.make('P' + i + 'P', 4); if (c.puzzles[kind] && !c.locked && !c.twists.includes('blackout')) return 'P' + i + 'P'; } }, [kind, k]);
-      await pg.evaluate(([seed, room]) => { const S = Object.assign({}, Game.S, { seed, room, night: 4, phase: 'play', solved: {}, done: {}, used: 10, marks: {}, pins: {}, facts: [], met: [], told: [], pacts: [], known: Object.keys(Case.make(seed, 4).clue).filter(x => x.startsWith('item')) }); localStorage.setItem('gullwick.run2', JSON.stringify(S)); }, [seed, room]);
+      await pg.evaluate(([seed, room]) => { const S = Object.assign({}, Game.S, { seed, room, night: 4, phase: 'play', solved: {}, done: {}, used: 10, marks: {}, pins: {}, facts: [], met: [], told: [], pacts: [], known: Object.keys(Case.make(seed, 4).clue).filter(x => x.startsWith('item')) }); localStorage.setItem('gullwick.run3', JSON.stringify(S)); }, [seed, room]);
       await pg.reload(); await tap(pg, 'resume'); const id = await pg.evaluate(([k, r]) => Object.keys(D.SPOTS[r]).find(i => D.SPOTS[r][i].puzzle === k), [kind, room]);
       await pg.locator(`#spots [data-v="${id}"]`).dispatchEvent('click'); if (!k) await shot(pg, 'puzzle-' + kind); await solvePuzzle(pg, kind); assert((await pg.textContent('#say')).includes('Added to your notebook')); n++;
     }
@@ -86,7 +87,7 @@ const parts = {
     const pg = await open(b), seen = {};
     const seeds = await pg.evaluate(() => { const o = {}; for (let i = 0; Object.keys(o).length < 5; i++) for (const t of Case.make('W' + i + 'W', 4).twists) o[t] = o[t] || 'W' + i + 'W'; return o; });
     for (const [t, seed] of Object.entries(seeds)) {
-      await pg.evaluate(seed => localStorage.setItem('gullwick.run2', JSON.stringify({ v: 2, facts: [], met: [], told: [], pacts: [], seed, mode: 'timed', night: 4, candles: 3, gadgets: ['biscuit', 'handbook', 'glass', 'torch'], solvedCount: 3, used: 0, room: 'gallery', known: [], done: {}, solved: {}, searched: {}, pins: {}, lies: {}, marks: {}, wrong: [], late: false, spent: {}, phase: 'intro' })), seed);
+      await pg.evaluate(seed => localStorage.setItem('gullwick.run3', JSON.stringify({ v: 3, facts: [], met: [], told: [], pacts: [], seed, mode: 'timed', night: 4, candles: 3, gadgets: ['biscuit', 'handbook', 'glass', 'torch'], solvedCount: 3, used: 0, room: 'gallery', known: [], done: {}, solved: {}, searched: {}, pins: {}, lies: {}, marks: {}, wrong: [], late: false, spent: {}, phase: 'intro' })), seed);
       await pg.reload(); await tap(pg, 'resume'); await shot(pg, 'intro-' + t); await tap(pg, 'begin'); await tap(pg, 'map'); await shot(pg, 'map-' + t); await tap(pg, 'biscuit'); await tap(pg, 'close');
       const room = await pg.evaluate(() => Object.keys(Game.C.homes(0)).find(r => r !== Game.C.locked && r !== 'gallery')); await goTo(pg, room); await pg.locator('#guest button').dispatchEvent('click'); await tap(pg, 'ask', 'alibi'); await tap(pg, 'guide'); await wait(200); await shot(pg, 'talk-' + t);
       const hide = await pg.evaluate(r => Object.keys(D.HIDES).find(h => D.HIDES[h].room === r), room); await tap(pg, 'hush'); await pg.locator(`#spots [data-v="${hide}"]`).dispatchEvent('click'); await tap(pg, 'search'); assert(await pg.evaluate(h => ['x', 'ok'].includes(Game.S.marks['where.' + h]), hide)); seen[t] = 1;

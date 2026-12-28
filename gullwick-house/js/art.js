@@ -247,6 +247,9 @@
     future: () => p('M16 18H84V88H16Z', '#f0e4c6', 4) + r(16, 18, 68, 16, '#b3303f', 4) + rep(12, i => r(24 + (i % 4) * 15, 42 + Math.floor(i / 4) * 14, 8, 8, '#a8997c', 0)) + l('M54 50a13 11 0 1 0 14 -4', '#b3303f', 5),
     threat: () => I.list() + p('M50 30L70 66H30Z', '#b3303f', 4) + l('M50 42V54M50 60v1', '#fff', 5),
     promise: () => I.list() + p('M50 70C28 54 32 36 42 36C48 36 50 42 50 44C50 42 52 36 58 36C68 36 72 54 50 70Z', '#4f8a5a', 4),
+    place: v => v === 'staff' ? c(34, 30, 16, 'none', 11) + c(34, 30, 16, 'none', 5, 'style="stroke:#c2913f"') + p('M42 42L78 82L70 90L64 84L58 90L52 84L58 78L36 50Z', 'url(#brass)', 4) + l('M20 38C8 60 22 74 14 92', '#4f8a5a', 5) : at(50, 50, p('M-42 -22H42V-8A8 8 0 0 0 42 8V22H-42V8A8 8 0 0 0 -42 -8Z', '#e8b0a0', 4) + l('M-20 -20V20', INK, 3) + l('M-10 -8H32M-10 4H22', '#6b5a4a', 4), 1, -12),
+    envelope: () => p('M8 24H92V80H8Z', '#e8d6a8', 4) + l('M8 24L50 56L92 24', INK, 4) + c(50, 56, 11, '#b3303f', 4) + l('M46 56l3 4l6 -8', '#f3d0c8', 3),
+    grudge: v => I[v](),
     sold: () => p('M18 30H70L88 50L70 70H18Z', '#d9b56a', 4) + c(70, 50, 5, INK, 0) + `<text x="42" y="62" text-anchor="middle" font-size="34" font-weight="700" font-family="Georgia,serif">£</text>`,
     kept: () => p('M16 18H84V84H16Z', '#f0e4c6', 4) + g(I.egg(), 'transform="translate(28 22) scale(.44)"') + l('M30 74H70', '#b3303f', 5),
     angry: () => p('M10 26H90V78H10Z', '#f0e4c6', 4) + l('M10 26L50 56L90 26', INK, 4) + p('M40 48L50 38L60 48L54 60H46Z', '#b3303f', 3.5) + l('M34 68L66 68', '#b3303f', 5),
@@ -280,7 +283,7 @@
   };
   const icon = (k, v, cls = 'ico') => svg(g(I[k](v), ''), '-4 -4 108 108', cls);
   const clueIcon = k => {
-    const f = { topic: () => icon(k.value), tone: () => icon(k.value), worry: () => por(k.who, 'ico por'), mag: () => icon('mag'), fate: () => icon(k.value), grudge: () => icon(k.value), absent: () => por(k.who, 'ico por'), not: () => por(k.who, 'ico por'), trait: () => icon(k.trait, k.value), touch: () => icon(k.value), level: () => icon('level', k.value), way: () => icon('way', k.value), noise: () => icon('noise', k.value), mark: () => icon('mark', k.value), size: () => icon('list'), metal: () => icon('list'), state: () => icon('state', k.value), secret: () => icon('secret'), tool: () => icon(k.tool), item: () => icon(k.item) };
+    const f = { topic: () => icon(k.value), tone: () => icon(k.value), worry: () => por(k.who, 'ico por'), mag: () => icon(k.trait, k.value), fate: () => icon(k.value), grudge: () => icon(k.value), absent: () => por(k.who, 'ico por'), not: () => por(k.who, 'ico por'), pointed: () => por(k.who, 'ico por'), firm: () => por(k.who, 'ico por'), trait: () => icon(k.trait, k.value), touch: () => icon(k.value), level: () => icon('level', k.value), way: () => icon('way', k.value), noise: () => icon('noise', k.value), mark: () => icon('mark', k.value), size: () => icon('list'), metal: () => icon('list'), state: () => icon('state', k.value), secret: () => icon('secret'), tool: () => icon(k.tool), item: () => icon(k.item) };
     return (f[k.type] || (() => por(k.who, 'ico por')))();
   };
 
