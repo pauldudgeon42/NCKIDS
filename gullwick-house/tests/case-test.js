@@ -58,6 +58,7 @@ function story(c, tag) {
   // The thief's story can always be shown to be a lie, or else the marks are all there is, and everybody they name says so.
   const lie = c.alibi[c.culprit]; if (lie.with) assert(c.clue['alibi:' + lie.with].with !== c.culprit && c.clue['confront:' + lie.with].type === 'firm', tag + ': the thief has a real alibi');
   assert(c.state[lie.room] === 'empty' || lie.with || c.clue['heard:' + c.culprit].type === 'noise', tag + ': nothing gives the thief away');
+  if (c.state[lie.room] === 'unclear') assert(inn.some(s => c.state[c.alibi[s].room] === 'unclear'), tag + ': the thief is the only one whose story can’t be checked');
   for (const s of [c.week.magpie, c.week.twin]) if (c.cast.includes(s) && s !== c.culprit) assert(!Case.toldOn(c, s), tag + ': the Magpie pointed at the thief');
   if (c.night > 1 && !c.last) assert.strictEqual(D.WHYS[c.why].topic, c.traits[c.culprit].worry, tag + ': the reason does not suit the thief');
 }
@@ -70,13 +71,13 @@ function week(w, tag) {
     for (const s of c.cast) for (const t of ['hand', 'scent', 'hair', 'height', 'worry']) assert.strictEqual(c.traits[s][t], w.who[s][t], tag + ': somebody changed overnight');
     const tip = w.talk[n] && w.talk[n].not; if (tip) assert(c.cast.includes(tip) && ![w.magpie, w.twin, c.culprit].includes(tip) && Case.standing(w, n + 1).includes(tip), tag + ': a tip about the wrong person');
     if (n < 4) { const k = Object.keys(w.talk[n])[0]; tally.tip[k] = (tally.tip[k] || 0) + 1; }
-    if (n < 5) assert(c.liar !== w.magpie, tag + ': the Magpie owned up to a secret early');
-    const page = Case.standing(w, n).length; assert(page >= [0, 8, 3, 3, 2, 2][n], `${tag}: only ${page} names left on the Magpie’s page on night ${n}`);
+    if (n < 5) assert(c.liar !== w.magpie && c.liar !== w.twin, tag + ': the Magpie or the lookalike owned up to a secret early');
+    const page = Case.standing(w, n).length; assert(page >= [0, 8, 4, 3, 3, 2][n], `${tag}: only ${page} names left on the Magpie’s page on night ${n}`);
     // Even with every fuse box opened, everybody looked over, every tip taken and every bit of gossip heard, there's still a question on the last night.
     const facts = []; for (let k = 1; k < n; k++) { const t = w.talk[k]; facts.push('mag:' + w.timers[k - 1]); if (t.not) facts.push('not:' + t.not); if (t.sign) facts.push('mag:' + t.sign); for (const s of w.nights[k].cast) if (Case.toldOn(w.nights[k], s)) facts.push(`pointed:${s}:${k}`); }
     assert(Case.magpieBoard(c, facts, Object.keys(w.who)).left.length > 1, `${tag}: the Magpie is known before night ${n}`);
     if (p) assert(p.hide !== c.hide && p.tool !== c.tool, tag + ': same again'); if (c.liar) assert(![1, 2, 3, 4].some(k => k < n && w.nights[k].liar === c.liar), tag + ': the same secret twice');
-    const b = Case.magpieBoard(c, w.timers.slice(0, n).map(a => 'mag:' + a), c.cast); assert(b.left.includes(w.magpie), tag + ': ruled out the Magpie'); if (n === 1) assert(b.left.length > 1, tag + ': the first timer gives it away');
+    const b = Case.magpieBoard(c, w.timers.slice(0, n).map(a => 'mag:' + a), c.cast); assert(b.left.includes(w.magpie), tag + ': ruled out the Magpie'); assert.deepStrictEqual(b.left, Object.keys(D.SUSPECTS).filter(s => b.left.includes(s)), tag + ': the order of the names gives something away'); if (n === 1) assert(b.left.length > 1, tag + ': the first timer gives it away');
     assert(Case.timeline(c).flatMap(e => e.proof).every(id => c.clue[id]), tag + ': a step with no such clue');
   }
 }
@@ -104,6 +105,7 @@ for (let i = FROM; i < FROM + N; i++) for (let night = 1; night <= 5; night++) {
   count('hidden in the in-and-out room with nothing of the thief’s in it', bare.length === 1 ? bare[0] === den : passed.includes(den) ? 1 / passed.length : 0);
   const lone = c.cast.filter(s => !c.alibi[s].with), hush = lone.filter(s => c.clue['heard:' + s].type === 'gossip'), pool = hush.length ? hush : lone.length ? lone : c.cast;
   count(`night ${night}: the thief is the lone guest with only gossip`, pool.includes(c.culprit) ? 1 / pool.length : 0);
+  { const old = c.cast.filter(s => [1, 2, 3, 4].some(k => k < night && c.week.nights[k].liar === s)); if (night > 2 && old.length) count(`night ${night}: the thief is somebody who fibbed before`, old.includes(c.culprit) ? 1 / old.length : 0); if (night === 5 && old.length) { const no = c.cast.filter(s => !old.includes(s)); count('night 5: the Magpie is somebody who never fibbed', 1 / no.length); } }
   if (night > 1 && night < 5) count(`night ${night}: the thief wasn’t there the night before`, c.week.away[night - 1].includes(c.culprit));
   assert.strictEqual(JSON.stringify(Case.make('T' + i, night).clue), JSON.stringify(c.clue), 'same seed, same case');
   const p = play(c, R); assert(p.r.solved, tag + ' plodder stuck'); times[night].push([p.t, c.minutes]);

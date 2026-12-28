@@ -51,17 +51,17 @@
     const spare = final.filter(s => s !== twin);
     for (const [n, k] of [[1, 3], [2, 1], [3, 1]]) w.away[n] = R.shuffle([...thieves.slice(n), ...spare]).slice(0, k);
     if (w.away[1].includes(thieves[1]) && R() < .6) return null;   // a thief who only just arrived shouldn't be the rule
-    if (standing(w, 3).length < 3) return null;
+    const roomy = () => standing(w, 2).length > 3 && standing(w, 3).length > 2 && standing(w, 4).length > 2; if (!roomy()) return null;   // enough names left on the Magpie's page to keep the week interesting
     for (let n = 1; n <= 5; n++) w.casts[n] = R.shuffle(all.filter(s => !thieves.slice(0, n - 1).includes(s) && !w.away[n].includes(s)));
     const used = { liars: [], hide: null, tool: null };
     for (let n = 1; n <= 5; n++) { const c = build(w, n, used); if (!c) return null; w.nights[n] = c; if (c.liar) used.liars.push(c.liar); used.hide = c.hide; used.tool = c.tool; }
-    if (standing(w, 2).length < 3 || standing(w, 3).length < 3) return null;   // gossip can clear people too
+    if (!roomy()) return null;   // gossip can clear people too
     // What a thief will tell you if you let them talk: somebody it can't be, who's still on the page and was there that night, or something they noticed,
     // or a head start on the next night. None of it ever rules out the lookalike, or the last night would be over before it began.
     // The fourth knows what the Magpie has against Lady Gullwick.
-    for (const n of [1, 2, 3]) { const can = R.shuffle(standing(w, n + 1).filter(s => s !== magpie && w.casts[n].includes(s))); const not = can.find(s => s !== twin && !Object.values(w.talk).some(x => x.not === s)); const a = w.timers[4], sign = !Object.values(w.talk).some(x => x.sign) && who[twin][a] === who[magpie][a];
-      w.talk[n] = not ? { not } : sign ? { sign: a } : { next: Object.values(w.talk).filter(x => x.next).length % 2 === (rng(seed)() < .5 ? 0 : 1) ? 'size' : 'level' };
-      const k = w.talk[n].next, c = w.nights[n + 1]; if (k) c.clue['tip:next'] = { id: 'tip:next', type: k, value: k === 'size' ? D.TOOLS[c.tool].size : D.HIDES[c.hide].level, from: 'tip', by: thieves[n - 1] }; }
+    for (const n of [1, 2, 3]) { const said = Object.values(w.talk).map(x => x.not), page = standing(w, n + 1).filter(s => !said.includes(s)), not = page.length > [0, 4, 3, 2][n] && R.shuffle(page).find(s => s !== twin && s !== magpie && w.casts[n].includes(s)); const a = w.timers[4], sign = !Object.values(w.talk).some(x => x.sign) && who[twin][a] === who[magpie][a];
+      w.talk[n] = not ? { not } : sign ? { sign: a } : { next: Object.values(w.talk).filter(x => x.next).length % 2 === (rng(seed)() < .5 ? 0 : 1) ? 'size' : 'metal' };
+      const k = w.talk[n].next, c = w.nights[n + 1]; if (k) c.clue['tip:next'] = { id: 'tip:next', type: k, value: k === 'size' ? D.TOOLS[c.tool].size : D.HIDES[c.hide].metal, from: 'tip', by: thieves[n - 1] }; }
     w.talk[4] = { grudge: D.GRAND[grand].grudge };
     for (const s of spare) { const n = [1, 2, 3, 4].find(k => toldOn(w.nights[k], s)); if (n) { const c = w.nights[5]; c.clue[`pointed:${s}`] = { id: `pointed:${s}`, type: 'pointed', who: s, night: n }; } }
     for (const n of [1, 2, 3]) { const s = w.talk[n].not; if (s && final.includes(s)) w.nights[5].clue[`not:${s}`] = { id: `not:${s}`, type: 'not', who: s, by: thieves[n - 1] }; }
@@ -104,16 +104,16 @@
       let rest = inn.slice();
       // Everybody but the thief tells the truth about nine o'clock, apart from one guest a night with something silly to hide. Never the Magpie: that would stand out later.
       if (night > 1) {
-        const can = rest.filter(s => s !== w.magpie && !used.liars.includes(s)); liar = night < 4 && can.find(s => w.thieves.includes(s)) || can[0]; if (!liar) return null;
+        const can = rest.filter(s => s !== w.magpie && !used.liars.includes(s) && (last || s !== w.twin)); liar = can[0]; if (!liar) return null;
         rest = rest.filter(s => s !== liar); const lr = take(); truth = take('hall'); alibi[liar] = { room: lr, lie: true, truth }; state[lr] = 'empty'; state[truth] = 'occupied';
       }
       pair(rest[0], rest[1]); rest = rest.slice(2);
       if (rest.length === 2 && R() < .5) { pair(rest[0], rest[1]); rest = []; }
-      rest.forEach((s, i) => { const r = take(); alibi[s] = { room: r }; state[r] = night > 1 && (i === 0 || night === 2) ? 'unclear' : 'occupied'; });
+      rest.forEach((s, i) => { const r = take(); alibi[s] = { room: r }; state[r] = night === 1 ? (i === 0 && R() < .6 ? 'unclear' : 'occupied') : i === 0 || night === 2 ? 'unclear' : 'occupied'; });
       // The thief's lie. Sometimes it's an empty room; sometimes they name a companion, who says otherwise; sometimes they've heard something nobody could hear from there.
       const cr = take(), bluff = night === 1 && !rest.length || R() < .35, chatty = R() < .45, mate = bluff && R.pick(inn.filter(s => s !== liar && alibi[s].room !== cr));
       const outed = !!mate || (chatty && !EARSHOT.includes(cr));
-      alibi[culprit] = { room: cr, lie: true, ...(mate ? { with: mate } : {}) }; state[cr] = outed && R() < .5 ? 'unclear' : 'empty';
+      alibi[culprit] = { room: cr, lie: true, ...(mate ? { with: mate } : {}) }; state[cr] = outed && Object.values(state).includes('unclear') && R() < .5 ? 'unclear' : 'empty';   // never the only guest whose story can't be checked
       if (den !== 'gallery') state[den] = 'passed';
       if (rooms.length) { dump = take(); state[dump] = 'passed'; }   // the thief ducked in here too, to get rid of something
       if (den === 'gallery' && rooms.length > 1) state[take()] = 'passed';
@@ -161,14 +161,15 @@
 
     /* 4. What everyone says. Everyone is truthful about what they saw, what they heard and what's worrying them; some lie about where they were.
           The Magpie never points at the real thief, and neither does the lookalike. Now and then somebody else does. */
-    let sharp = R() < .6;
+    const quiet = cast.filter(s => ![culprit, w.magpie, w.twin].includes(s) && !ears.includes(s) && s !== feet), tonight = w.timers[night - 1];
+    const sharp = last || R() < .4 ? null : quiet.find(s => standing(w, night).includes(s) && w.who[s][tonight] === w.who[w.magpie][tonight]) || (R() < .35 ? quiet[0] : null);
     for (const s of R.shuffle(cast)) {
       add({ id: `alibi:${s}`, type: 'alibi', who: s, room: alibi[s].room, with: alibi[s].with });
       add({ id: `watch:${s}`, type: 'watch', who: s, ...tr[s] });
       add({ id: `worry:${s}`, type: 'worry', who: s, value: tr[s].worry });
       if (ears.includes(s)) add({ id: `heard:${s}`, type: 'noise', who: s, value: T.noise });
       else if (s === feet) add({ id: `heard:${s}`, type: 'way', who: s, value: H.level });
-      else { const right = sharp && !last && ![culprit, w.magpie, w.twin].includes(s); if (right) sharp = false; add({ id: `heard:${s}`, type: 'gossip', who: s, about: right ? culprit : R.pick(cast.filter(x => x !== s && x !== culprit)) }); }
+      else add({ id: `heard:${s}`, type: 'gossip', who: s, about: s === sharp ? culprit : R.pick(cast.filter(x => x !== s && x !== culprit)) });
       if (s === liar) add({ id: `confront:${s}`, type: 'confession', who: s, truth });
       if (s === culprit) add({ id: `confront:${s}`, type: 'caught', who: s });
       if (s === alibi[culprit].with) add({ id: `confront:${s}`, type: 'firm', who: s });
@@ -188,13 +189,13 @@
     const S = D.SUSPECTS[c.culprit], n = S.name, T = D.TOOLS[c.tool], H = D.HIDES[c.hide], t = D.TREASURES[c.treasure].name, room = r => D.ROOMS[r].in, he = S.they, lie = c.alibi[c.culprit];
     const all = f => Object.keys(c.clue).filter(k => f(c.clue[k])), toolRoom = c.clue[`tool:${c.tool}`].room, marks = all(k => k.type === 'trait').map(k => c.clue[k]);
     const out = [];
-    out.push({ at: 'Supper', text: `${n} slips away from the table and borrows ${T.a} from ${D.ROOMS[toolRoom].the}. ${!c.last ? 'Down in the boathouse, the Magpie wires a clockwork timer to the fuse box.' : toolRoom === 'boathouse' ? `While ${he}’s there, ${he} wires a clockwork timer to the fuse box.` : `Then ${he} goes down to the boathouse and wires a clockwork timer to the fuse box.`}`, proof: [`tool:${c.tool}`, ...all(k => k.type === 'size'), c.puzzles.wires] });
+    out.push({ at: 'Supper', text: `${n} slips away during supper and borrows ${T.a} from ${D.ROOMS[toolRoom].the}. ${!c.last ? 'Down in the boathouse, the Magpie wires a clockwork timer to the fuse box.' : toolRoom === 'boathouse' ? `While ${he}’s there, ${he} wires a clockwork timer to the fuse box.` : `Then ${he} goes down to the boathouse and wires a clockwork timer to the fuse box.`}`, proof: [`tool:${c.tool}`, ...all(k => k.type === 'size'), c.puzzles.wires] });
     out.push({ at: '9.00', text: 'The timer runs down and every light in the house goes out.', proof: [] });
     out.push({ at: '9.01', text: `${cap(he)} ${{ prised: 'bends the frame of the case until it springs open', picked: 'scratches away at the lock until it gives', clean: 'opens the lock without leaving a mark' }[T.mark]}. ${T.noise === 'loud' ? 'It makes a noise.' : 'It doesn’t make a sound.'}`, proof: ['mark', ...all(k => k.type === 'noise')] });
     out.push({ at: '9.03', text: H.room === 'gallery' ? `${cap(he)} runs out into the hall, hears voices, and doubles back into the music room.` : `${cap(he)} runs through the hall ${{ up: 'and up the stairs', ground: 'and keeps to the ground floor', out: 'and out of the front door into the storm' }[H.level]}.`, proof: ['level', ...all(k => k.type === 'way')] });
     out.push({ at: '9.05', text: `${cap(t)} goes into ${H.a}, just as the lights come back.`, proof: ['touch', 'metal', ...(c.state[H.room] === 'passed' ? [`state:${H.room}`] : [])] });
     const drops = [...new Set(marks.map(m => m.room))];
-    out.push({ at: '9.10', text: `Half the house crowds into the music room to stare at the empty case. In the muddle, ${he} gets rid of everything ${he} touched, a piece at a time: ${list(drops.map(room), 'and')}.${c.planted ? ` One piece, ${D.TRAITS[marks.find(m => m.fake).trait].title[marks.find(m => m.fake).value].toLowerCase()}, is a fake, meant for somebody else.` : ''}`, proof: marks.map(m => m.id) });
+    out.push({ at: '9.10', text: `The lights are back, and everybody is calling out to everybody else. In the muddle, ${he} gets rid of everything ${he} touched, a piece at a time: ${list(drops.map(room), 'and')}.${c.planted ? ` One piece, ${D.TRAITS[marks.find(m => m.fake).trait].title[marks.find(m => m.fake).value].toLowerCase()}, is a fake, meant for somebody else.` : ''}`, proof: marks.map(m => m.id) });
     out.push({ at: '9.30', text: `You arrive. ${n} tells you ${he} was ${room(lie.room)} at nine${lie.with ? `, with ${D.SUSPECTS[lie.with].name}` : ''}. It isn’t true.`, proof: [`alibi:${c.culprit}`, ...(c.state[lie.room] === 'empty' ? [`state:${lie.room}`] : []), ...(lie.with ? [`alibi:${lie.with}`] : [])] });
     return out;
   }
@@ -212,7 +213,7 @@
       const p = [1, 2, 3, 4].find(k => k < c.night && F.has(`pointed:${s}:${k}`)); if (p) { out[s] = { why: 'pointed', night: p }; continue; }
       const m = w.timers.find(a => F.has(`mag:${a}`) && (plain(a) || met.includes(s)) && w.who[s][a] !== w.who[w.magpie][a]); if (m) out[s] = { why: 'mark', trait: m };
     }
-    return { out, left: Object.keys(w.who).filter(s => !out[s]) };
+    return { out, left: Object.keys(D.SUSPECTS).filter(s => !out[s]) };   // always in the same order, so the list itself gives nothing away
   }
 
   /* What do these clues prove? Returns the options still standing, and a reason for each one ruled out. */
@@ -255,13 +256,13 @@
     if (idA === idB) return null;
     const a = c.clue[idA], b = c.clue[idB]; if (!a || !b) return null;
     const id = [idA, idB].sort().join('+');
-    const nm = s => D.SUSPECTS[s].name;
+    const nm = s => D.SUSPECTS[s].name, he = s => D.SUSPECTS[s].they, him = s => he(s) === 'he' ? 'him' : 'her';
     const pairOf = (x, y) => a.type === x && b.type === y ? [a, b] : a.type === y && b.type === x ? [b, a] : null;
     const res = (title, text, more = {}) => ({ id, a: idA, b: idB, title, text, cross: [], tick: [], ...more });
     let p;
     if ((p = pairOf('alibi', 'state')) && p[0].room === p[1].room) {
       const [s, r] = p;
-      if (r.value === 'empty') return res(`${nm(s.who)} lied`, `${nm(s.who)} claims to have been ${D.ROOMS[r.room].in} at nine. The room says otherwise: it was empty. Ask them about it.`, { lie: s.who });
+      if (r.value === 'empty') return res(`${nm(s.who)} lied`, `${nm(s.who)} claims to have been ${D.ROOMS[r.room].in} at nine. The room says otherwise: it was empty. Ask ${him(s.who)} about it.`, { lie: s.who });
       if (r.value === 'occupied') return res(`${nm(s.who)}’s alibi holds`, `${r.two ? 'Two people were' : 'Somebody was'} ${D.ROOMS[r.room].in} at nine, just as ${nm(s.who)} says.${s.with ? ` That covers ${nm(s.with)} too.` : ''}`, { clear: s.who, cross: [['who', s.who], ...(s.with ? [['who', s.with]] : [])] });
       return res('No proof either way', `${nm(s.who)} may well have been ${D.ROOMS[r.room].in}, but nothing there can prove it.`);
     }
@@ -278,7 +279,7 @@
     // Somebody who heard the music room can't have been out of earshot, whatever they say.
     for (const kind of ['noise', 'way']) if ((p = pairOf('alibi', kind)) && p[0].who === p[1].who) {
       const [s, h] = p, ok = (kind === 'noise' ? EARSHOT : heardWay(h.value)).includes(s.room);
-      return ok ? res('That adds up', `${nm(s.who)} could have heard that from ${D.ROOMS[s.room].the}. It doesn’t prove they were there.`) : res(`${nm(s.who)} lied`, `You can’t hear the music room from ${D.ROOMS[s.room].the}, not in this storm. So ${nm(s.who)} wasn’t where they said. Ask them about it.`, { lie: s.who });
+      return ok ? res('That adds up', `${nm(s.who)} could have heard that from ${D.ROOMS[s.room].the}. It doesn’t prove ${he(s.who)} was there.`) : res(`${nm(s.who)} lied`, `You can’t hear the music room from ${D.ROOMS[s.room].the}, not in this storm. So ${nm(s.who)} wasn’t where ${he(s.who)} said. Ask ${him(s.who)} about it.`, { lie: s.who });
     }
     if ((p = pairOf('state', 'trait')) && p[0].room === p[1].room && p[0].value === 'passed')
       return res('In and out', `Somebody came into ${D.ROOMS[p[0].room].the} soon after nine and left something behind: ${D.TRAITS[p[1].trait].title[p[1].value].toLowerCase()}. That was the thief. They may have hidden the treasure here too, or they may only have been tidying up.`);
@@ -291,19 +292,19 @@
     }
     if ((p = pairOf('topic', 'worry'))) {
       const [t, s] = p, V = D.SUSPECTS[s.who];
-      return s.value === t.value ? res(`${V.name} fits`, `${D.TOPIC[t.value].list}, and that’s what’s on ${V.name}’s mind: ${V.thing[s.value]}. Keep them on the list.`)
+      return s.value === t.value ? res(`${V.name} fits`, `${D.TOPIC[t.value].list}, and that’s what’s on ${V.name}’s mind: ${V.thing[s.value]}. Keep ${him(s.who)} on the list.`)
         : res(`Not ${V.name}`, `${D.TOPIC[t.value].list}. But ${V.name} is ${D.TOPIC[s.value].mind}, so the Magpie was writing to somebody else.`, { cross: [['who', s.who]] });
     }
     if ((p = pairOf('mag', 'watch')) && c.last) {
       const [m, s] = p, say = (D.TRAITS[m.trait] || D.PLACE).say;
-      return s[m.trait] === m.value ? res(`${nm(s.who)} fits`, `${D.TIMER[m.trait].short(m.value)}. That matches ${nm(s.who)}. It isn’t proof, but keep them on the list.`)
-        : res(`Not ${nm(s.who)}`, `${D.TIMER[m.trait].short(m.value)}. ${nm(s.who)}: ${say[s[m.trait]]}. It wasn’t them.`, { cross: [['who', s.who]] });
+      return s[m.trait] === m.value ? res(`${nm(s.who)} fits`, `${D.TIMER[m.trait].short(m.value)}. That matches ${nm(s.who)}. It isn’t proof, but keep ${him(s.who)} on the list.`)
+        : res(`Not ${nm(s.who)}`, `${D.TIMER[m.trait].short(m.value)}. ${nm(s.who)}: ${say[s[m.trait]]}. It wasn’t ${him(s.who)}.`, { cross: [['who', s.who]] });
     }
     if ((p = pairOf('trait', 'watch'))) {
       const [t, s] = p, ok = s[t.trait] === t.value, say = D.TRAITS[t.trait].say;
-      if (ok) return res(`${nm(s.who)} fits`, `${D.TRAITS[t.trait].list(t.value)}. That matches ${nm(s.who)}. It isn’t proof, but keep them on the list.`);
+      if (ok) return res(`${nm(s.who)} fits`, `${D.TRAITS[t.trait].list(t.value)}. That matches ${nm(s.who)}. It isn’t proof, but keep ${him(s.who)} on the list.`);
       return c.planted ? res(`${nm(s.who)} doesn’t match`, `${D.TRAITS[t.trait].list(t.value)}. ${nm(s.who)}: ${say[s[t.trait]]}. But one mark tonight is a fake, so it takes two mismatches to rule anybody out.`, { strike: s.who })
-        : res(`Not ${nm(s.who)}`, `${D.TRAITS[t.trait].list(t.value)}. ${nm(s.who)}: ${say[s[t.trait]]}. It wasn’t them.`, { cross: [['who', s.who]] });
+        : res(`Not ${nm(s.who)}`, `${D.TRAITS[t.trait].list(t.value)}. ${nm(s.who)}: ${say[s[t.trait]]}. It wasn’t ${him(s.who)}.`, { cross: [['who', s.who]] });
     }
     if (a.type === 'trait' && b.type === 'trait')
       return res('A picture of the thief', `${D.TRAITS[a.trait].list(a.value)} and ${D.TRAITS[b.trait].list(b.value).replace('The thief ', '')}. Look the guests over and see who matches.${c.planted ? ' Unless one of those is the fake.' : ''}`);

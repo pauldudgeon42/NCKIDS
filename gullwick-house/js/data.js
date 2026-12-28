@@ -178,8 +178,8 @@
   };
   /* `lines` is what the torn or scrambled version of a note says, so the finished card has to say the same. */
   const METAL = {
-    true:  { title: 'Orders: where to hide it', text: '“Tuck it inside, where I told you. Metal will clang, so mind your elbows. I will collect it while they are all finding their coats.” There’s no name, only a drawing of a magpie’s feather.', short: 'The hiding place is made of metal', lines: ['TUCK IT INSIDE', 'METAL WILL CLANG'] },
-    false: { title: 'Orders: where to hide it', text: '“Tuck it inside, where I told you. It is not a metal thing, so it won’t ring if you knock it. I will collect it while they are all finding their coats.” There’s no name, only a drawing of a magpie’s feather.', short: 'The hiding place isn’t metal', lines: ['TUCK IT INSIDE', 'NOT A METAL THING'] },
+    true:  { title: 'Orders: where to hide it', text: '“Tuck it inside, where I told you. Metal will clang, so mind your elbows. I will collect it while they are all finding their coats.” There’s no name, only a drawing of a magpie’s feather.', short: 'The hiding place is made of metal', next: 'Tomorrow, hide it in something metal.', lines: ['TUCK IT INSIDE', 'METAL WILL CLANG'] },
+    false: { title: 'Orders: where to hide it', text: '“Tuck it inside, where I told you. It is not a metal thing, so it won’t ring if you knock it. I will collect it while they are all finding their coats.” There’s no name, only a drawing of a magpie’s feather.', short: 'The hiding place isn’t metal', next: 'Tomorrow, hide it in something that isn’t metal.', lines: ['TUCK IT INSIDE', 'NOT A METAL THING'] },
   };
   /* On the last night nobody is giving orders. The Magpie is making notes. */
   const METAL_LAST = {
@@ -255,7 +255,7 @@
       law: 'The constable takes {name} away. On Saturday the treasures are sold, one by one, to five different countries. Nobody from the village goes to watch.',
       mercy: 'You tell Lady Gullwick why {they} did it. She’s quiet for a long time. Then she cancels the sale and turns the music room into a museum. {Name} looks after the key.' },
     reclaim: { name: 'To take back what was stolen', fate: 'kept', grudge: 'angry', a: 'to take back what was stolen long ago',
-      story: 'The treasures were never the Gullwicks’ to begin with. A hundred years ago the first Lord Gullwick took them from a shipwreck that belonged to {name}’s family, and wrote in the house books that they’d been “found”. {Name} found the page years ago, and had waited ever since for Lady Gullwick to own up.',
+      story: 'The treasures were never the Gullwicks’ to begin with. A hundred years ago the first Lord Gullwick took them from the wreck of a ship that belonged to {name}’s family, and wrote “found” beside them in the house books. {Name} found the page years ago, and had waited ever since for Lady Gullwick to own up.',
       law: '{Name} is taken away, and the treasures stay where they are. But you keep the page from the house books, folded up in your notebook. Being solved isn’t the same as being settled.',
       mercy: 'You lay the old house book in front of Lady Gullwick, open at the right page. She reads it twice. The sale is called off, and by Sunday the treasures have gone home with {name}, and the glass cases stand empty on purpose.' },
   };
@@ -298,7 +298,7 @@
       caught: 'Then I was mistaken. A man can lose his bearings in the dark. Write down what you like.', confess: 'Fair enough, lass. You’ve a brighter lamp than mine ever was.', mask: 'Aye. I kept a light for forty years, lass. You learn a lot about people, watching them in the dark.',
       later: 'You again, lass. Good. Every night there’s a face gone from that table, and I don’t care for it.', last: 'Four of us left, lass. I’ve known lifeboats with better odds.',
       firm: 'I told you where I was, lass. I’ve nothing to add and nothing to take away.', slip: 'I’d lost my bearings, that’s all. And I was never near that timer. …You hadn’t mentioned a timer, had you?',
-      own: { money: 'That lamp was my whole life, and the bank wanted it back, brick by brick. I’d have sold my own beard.', past: 'Thirty years I’ve told folk my lamp was lit. The letter said somebody had the logbook. I never slept after that.', future: 'One more season in the lifeboat. That’s all I wanted. One more time being useful.' },
+      own: { money: 'That lamp was my whole life, and the bank wanted it back, brick by brick. I’d have sold my own beard.', past: 'Thirty years I’ve told folk my lamp was lit that night. Say a thing that long and you start to doubt it. I never slept for thinking of it.', future: 'One more season in the lifeboat. That’s all I wanted. One more time being useful.' },
       after: { money: 'keeps his lighthouse. Lady Gullwick buys the debt, and charges him one kipper a year.', past: 'finds the old logbook in his morning post. The lamp was lit. It says so, in ink.', future: 'is made coxswain of the lifeboat, beard and all.' } },
     odette: { name: 'Odette Fairweather', short: 'Miss Fairweather', role: 'Opera singer', they: 'she', hair: 'red', height: 'short', color: '#1f6b57', place: 'guest', shoes: ['smooth', 'rubber'],
       hello: 'Darling! At last, somebody with sense. I am simply in pieces about all this.',
@@ -432,9 +432,9 @@
 
   /* What Lady Gullwick says when each case is closed. */
   const LADY = [
-    '“One of my own guests,” says Lady Gullwick, and sits down rather suddenly. “I baked that one a birthday cake.”',
+    '“Under my own roof,” says Lady Gullwick, and sits down rather suddenly. “I baked that one a birthday cake.”',
     '“That’s two,” says Lady Gullwick. “I’ve begun to wonder what I’ve done to deserve it, Miss Arkwright. One doesn’t like to ask.”',
-    '“I keep thinking about those feathers,” says Lady Gullwick. “Somebody sits at my table every night and passes me the salt.”',
+    '“I keep thinking about those feathers,” says Lady Gullwick. “Somebody wishes me good night every evening, as if nothing had happened.”',
     '“So it’s one of the four,” says Lady Gullwick. “I know them all by their footsteps, and I still couldn’t tell you which.”',
   ];
 
