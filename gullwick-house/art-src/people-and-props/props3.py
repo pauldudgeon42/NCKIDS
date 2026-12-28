@@ -117,7 +117,7 @@ def _(v):
         ball(0, -.275, z + .02, .040, g, n=14); b = gold(); x, y, zz = .10, -.345, -.02; rod([(x + .040 * math.cos(t), y, z - .33 + .040 * math.sin(t)) for t in np.linspace(0, 6.3, 24)], .010, b, 8)
     else:
         with group((0, 0, .055), 0): timer()
-        def dr(im, d): d.rectangle([20, 20, 1180, 540], None, (120, 34, 30), 10); text(d, (640, 150), 'ISLAND FERRY', size=130, c=(120, 34, 30)); text(d, (640, 300), 'ADMIT ONE', size=110); text(d, (640, 430), 'No. 0417', size=84, c=(120, 34, 30)); d.line([(230, 40), (230, 520)], (120, 34, 30), 5); d.ellipse([90, 230, 170, 310], (20, 14, 12))
+        def dr(im, d): d.rectangle([20, 20, 1180, 540], None, (120, 34, 30), 10); text(d, (640, 110), 'ADMIT ONE', size=90); text(d, (700, 300), 'ISLAND FERRY', size=136, c=(120, 34, 30), w=860); text(d, (700, 440), 'No. 0417', size=84); d.line([(230, 40), (230, 520)], (120, 34, 30), 5); d.ellipse([90, 230, 170, 310], (20, 14, 12))
         p = sheetpic('ferry', 1200, 560, dr, (226, 160, 138), rag=0, seed=5, square=True, stain=.3); m = paper(p, .85); box(.0, -.20, .028, .86, .40, .010, m, .001); 
         with group((-.02, -.47, .004), 0): pane(0, -.24, 0, 1.0, .47, m, tilt=88)
 PROPS['timer_place_guest'] = (PROPS['timer_place_guest'][0], 28, -12, 0, 1.0)
