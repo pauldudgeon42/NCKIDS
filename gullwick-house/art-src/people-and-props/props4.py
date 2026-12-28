@@ -87,11 +87,11 @@ def _():        # an empty purse, turned out, on a pile of bills
 @prop('why_blackmail', 56, -14)
 def _():
     leaf_(sheetpic('photo2', 1060, 1000, d_photo, (222, 204, 164), rag=2, seed=12, stain=.35), .92, .87, -.10, .14, .02, 9, seed=6, curl=.04)
-    def dr(im, d): r = np.random.RandomState(5); L = ['I KNOW', 'WHAT YOU', 'DID']; pal = [((236, 226, 196), INK), ((150, 30, 32), (240, 226, 190)), ((40, 62, 70), (240, 226, 190)), ((214, 176, 96), INK)]
+    def dr(im, d): r = np.random.RandomState(5); L = ['I KNOW', 'WHAT', 'HAPPENED']; pal = [((236, 226, 196), INK), ((150, 30, 32), (240, 226, 190)), ((40, 62, 70), (240, 226, 190)), ((214, 176, 96), INK)]
     def dr(im, d):
         r = np.random.RandomState(5); pal = [((240, 232, 206), INK), ((150, 30, 32), (240, 226, 190)), ((40, 62, 70), (240, 226, 190)), ((214, 176, 96), INK)]
-        for j, t in enumerate(('I KNOW', 'WHAT YOU', 'DID')):
-            x = 90 + (0 if j < 2 else 210)
+        for j, t in enumerate(('I KNOW', 'WHAT', 'HAPPENED')):
+            x = (90, 210, 60)[j]
             for ch in t:
                 if ch == ' ': x += 60; continue
                 w = r.randint(94, 118); bg, fg = pal[r.randint(4)]; q = Image.new('RGBA', (w, 140), (*bg, 255)); ImageDraw.Draw(q).text((w / 2, 70), ch, fg, font=T.font('fell' if r.uniform() < .6 else 'alegreya', r.randint(96, 126)), anchor='mm'); q = q.rotate(r.uniform(-9, 9), expand=True, resample=Image.BICUBIC); im.paste(q, (int(x), int(90 + j * 180 + r.uniform(-12, 12))), q); x += w + 4

@@ -21,18 +21,18 @@ small { font-size: 14px; }
 #stage { position: relative; overflow: hidden; width: min(100cqw, 177.78cqh); aspect-ratio: 16 / 9; flex: none; user-select: none; }
 body:not(.playing) #stage { width: max(100cqw, 177.78cqh); }
 body:not(.playing) #play { justify-content: flex-start; align-items: center; }
-#scene, #scene .layer, #rain, #flash, #lights, #guest, #torch, #spots { position: absolute; inset: 0; width: 100%; height: 100%; }
-#scene .layer { opacity: 0; transition: opacity .45s; } #scene .layer.in { opacity: 1; }
-#scene img { height: 100%; }
-#rain, #lights, #flash, #torch, #guest, #spots { pointer-events: none; }
-#lights i { position: absolute; border-radius: 50%; background: radial-gradient(circle, rgba(255, 196, 108, .34), rgba(255, 170, 80, .1) 45%, transparent 70%); animation: flick 3.4s infinite; }
-@keyframes flick { 0%, 100% { opacity: .75; } 12% { opacity: 1; } 26% { opacity: .6; } 44% { opacity: .95; } 61% { opacity: .7; } 80% { opacity: 1; } }
-#flash i { position: absolute; background: #dcecff; opacity: 0; } #flash.go i { animation: bolt .9s; }
-@keyframes bolt { 0%, 100% { opacity: 0; } 8% { opacity: .55; } 16% { opacity: .08; } 26% { opacity: .42; } }
+#scene, #scene .layer, .lay, .lay > img, #rain, #torch, #guest, #spots { position: absolute; inset: 0; width: 100%; height: 100%; }
+#scene { background: #071214; } #scene .layer { opacity: 0; transition: opacity .45s; isolation: isolate; } #scene .layer.in { opacity: 1; }
+/* Each set of lamps is its own picture. 'screen' adds their light together, and js/lights.js dims them one by one. */
+.lay { mix-blend-mode: screen; } .lay-base { mix-blend-mode: normal; } .lay-bolt { opacity: 0; } .lay .cut { position: absolute; display: block; }
+#rain, #torch, #guest, #spots { pointer-events: none; }
+#stage[data-room=title] .lay-beam { transform-origin: 35.9% 43%; }   /* the lighthouse, which the beam swings about */
+.porch img { position: absolute; width: auto; filter: brightness(.82) drop-shadow(0 3px 5px rgba(2, 8, 10, .8)); } .porch img:first-child { height: 31%; left: 66.5%; top: 63.5%; } .porch img:last-child { height: 13.5%; left: 73.4%; top: 80.5%; }
 #torch { --x: 45%; --y: 50%; background: radial-gradient(circle at var(--x) var(--y), rgba(255, 220, 150, .1) 0, transparent 9%, rgba(10, 6, 20, .55) 17%, rgba(10, 6, 20, .95) 27%); }
 
 #guest button, #spots button { position: absolute; pointer-events: auto; }
-#guest img { transition: filter .2s, transform .2s; transform-origin: 50% 100%; }
+#guest img { filter: brightness(calc(.6 + .4 * var(--lum, 1))); }
+#guest button::before { content: ''; position: absolute; left: -6%; right: -6%; bottom: -1.6%; height: 7%; border-radius: 50%; background: radial-gradient(closest-side, rgba(2, 8, 10, .8), rgba(2, 8, 10, .45) 55%, transparent); }
 #guest button:hover img, #guest button:focus-visible img { filter: brightness(1.12) drop-shadow(0 0 10px rgba(255, 214, 140, .8)); }
 .tag { position: absolute; left: 50%; bottom: -8px; transform: translate(-50%, 4px); background: var(--paper); color: var(--ink); border: 2px solid var(--ink); padding: 1px 12px 3px; font: 18px/1.25 Fell, serif; white-space: nowrap; opacity: 0; transition: opacity .15s, transform .15s; pointer-events: none; z-index: 3; }
 #guest .tag { bottom: auto; top: -30px; }
@@ -91,7 +91,7 @@ button:hover > .tag, button:focus-visible > .tag { opacity: 1; transform: transl
 
 .house { position: relative; width: min(1060px, 100%, calc((100vh - 165px) * 1.55)); text-align: center; animation: rise .3s; } .house.withdog { width: min(1060px, 100%, calc((100vh - 230px) * 1.55)); } .house > p { color: #b9ccc4; margin: 4px 0 8px; } .house > .x { color: var(--paper); }
 .cut { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; } .cell { position: relative; border: 3px solid var(--gilt); background: #071012; overflow: hidden; aspect-ratio: 16 / 8.2; }
-.cell .art { height: 100%; object-fit: cover; transition: transform .25s; } .cell:hover .art { transform: scale(1.05); } .cell b { position: absolute; left: 0; bottom: 0; background: var(--night); color: var(--paper); font: 19px/1.2 Fell, serif; padding: 2px 12px 4px; border-top: 2px solid var(--ink); border-right: 2px solid var(--ink); } .cell b i { font: 700 15px Alegreya, serif; background: var(--red); color: #fff; border-radius: 10px; padding: 0 7px; }
+.cell .art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .25s; } .cell:hover .art { transform: scale(1.05); } .cell b { position: absolute; left: 0; bottom: 0; background: var(--night); color: var(--paper); font: 19px/1.2 Fell, serif; padding: 2px 12px 4px; border-top: 2px solid var(--ink); border-right: 2px solid var(--ink); } .cell b i { font: 700 15px Alegreya, serif; background: var(--red); color: #fff; border-radius: 10px; padding: 0 7px; }
 .cell:hover, .cell:focus-visible { border-color: var(--brass); } .cell.here { border-color: var(--red); } .cell.here b { background: var(--red); color: #fff; }
 .c-attic { grid-column: 2 / 6; aspect-ratio: 16 / 4.6; clip-path: polygon(16% 0, 84% 0, 100% 100%, 0 100%); } .c-attic b { left: 50%; transform: translateX(-50%); border-left: 2px solid var(--ink); } .c-library, .c-study { grid-column: span 3; aspect-ratio: 16 / 4.6; } .c-kitchen, .c-hall, .c-gallery { grid-column: span 2; aspect-ratio: 16 / 7.4; } .c-boathouse, .c-conservatory { grid-column: span 3; aspect-ratio: 16 / 4.6; } .roof { display: none; }
 .who { position: absolute; right: 8px; top: 8px; width: 52px; border: 2px solid var(--ink); border-radius: 50%; overflow: hidden; } .c-attic .who { right: 20%; } .lock { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(5, 16, 18, .72); } .lock .ico { width: 60px; }

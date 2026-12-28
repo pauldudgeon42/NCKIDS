@@ -14,7 +14,7 @@ It has nothing to do with NC Kids Presenter. It just lives in the same repositor
 
 Behind the five thefts is one person: **the Magpie**. For four nights they slip a letter into somebody's coat, wire a clockwork timer to the fuse box and let that guest do the stealing. On the fifth night nobody will fall for it, so the Magpie has to steal the last treasure alone.
 
-1. Search the eight rooms. Looking, asking and walking use up minutes.
+1. Search the eight rooms. Looking, asking and walking use up minutes. Plenty of what you can tap is only there to be poked at: that's free, and some of the lamps have switches.
 2. Question the guests. Everyone tells the truth about what they saw and heard. The thief lies about where they were, and from night 2 somebody else does too, to hide something silly.
 3. In the notebook, pin two clues together. If one proves or disproves the other, names cross themselves off.
 4. Make your accusation. A wrong answer costs one of three candles, but you hear how many parts were right.
@@ -33,7 +33,9 @@ Plain HTML, CSS and JavaScript, with no frameworks and nothing to build.
 | `js/data.js` | The guests and everything they say, the rooms, tools, hiding places, treasures, gadgets and twists. Start here to change the words. |
 | `js/case.js` | Plans a whole week from a case number, and works out what a set of clues proves. No page code, so tests can run it. |
 | `js/art.js` | Finds the picture for each guest, clue and object, and draws the button icons |
-| `js/scenes.js` | The eight rooms and the title picture |
+| `js/scenes.js` | Puts a room together from its light layers and tonight's variations |
+| `js/lights.js` | Flickering candles, faulty lamps, the fire, rain, lightning, dust and drips |
+| `js/rooms.js` | Which room pictures exist. Written by `art-src/rooms/finals.py`. |
 | `js/puzzles.js` | The drawer lock, torn letter, cipher wheel, piano and fuse box |
 | `js/audio.js` | Rain, thunder, music box and effects, all made in code |
 | `js/game.js` | Screens, clock, notebook, accusations, saving |
@@ -48,10 +50,11 @@ Plain HTML, CSS and JavaScript, with no frameworks and nothing to build.
 | `node tests/case-test.js 500` | 500 random weeks: every case has exactly one answer, can be solved, and no true clue ever rules that answer out |
 | `node tests/play-test.js` | Plays the game in a browser: a won week, a lost one, every puzzle, every twist and small screens |
 | `node tests/picture-test.js` | Every clue has its own picture and none are missing |
+| `node tests/lights-test.js` | Every room picture exists. Lamps flicker, always come back, never flash more than three times a second, and stay still when the Mac asks for reduced motion. |
 | `node tests/spell-test.js` | Spelling of every line, against a British dictionary (needs `hunspell` with `en_GB`) |
 | `npm run smoke` | The desktop app starts |
 
-The play and picture tests need Playwright. Changing `case.js`, or adding guests, tools or rooms, changes what existing case numbers produce.
+The play, picture and lights tests need Playwright. Changing `case.js`, or adding guests, tools or rooms, changes what existing case numbers produce.
 
 ## Credits
 

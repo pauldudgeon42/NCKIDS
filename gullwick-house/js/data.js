@@ -69,76 +69,150 @@
   /* Hotspots: [x, y, w, h] on a 1600 × 900 scene. */
   const SPOTS = {
     hall: {
-      phone:    { kind: 'state', label: 'Telephone table', box: [150, 440, 160, 220] },
-      clock:    { kind: 'hide', label: 'Grandfather clock', box: [335, 150, 150, 510] },
-      umbrella: { kind: 'slot', label: 'Umbrella stand', box: [915, 480, 90, 180], near: 'behind the umbrella stand', dud: 'Three umbrellas and a croquet mallet. All bone dry, all innocent.' },
-      coats:    { kind: 'tool', tool: 'hatpin', label: 'Coat stand', box: [1010, 280, 110, 370] },
-      rug:      { kind: 'level', label: 'Hall rug', box: [430, 700, 230, 140] },
-      count:    { kind: 'count', label: 'Chandelier', box: [610, 30, 300, 175], text: 'An iron chandelier. Only some of the candles are lit.' },
+      phone:    { kind: 'state', label: 'Telephone', box: [196, 455, 66, 76] },
+      clock:    { kind: 'hide', label: 'Grandfather clock', box: [340, 140, 158, 531] },
+      umbrella: { kind: 'slot', label: 'Umbrella stand', box: [994, 451, 86, 218], near: 'behind the umbrella stand', dud: 'Three umbrellas and a croquet mallet. All bone dry, all innocent.' },
+      coats:    { kind: 'tool', tool: 'hatpin', label: 'Coat stand', box: [1058, 256, 176, 420] },
+      rug:      { kind: 'level', label: 'Hall rug', box: [300, 700, 840, 165] },
+      count:    { kind: 'count', label: 'Chandelier', box: [586, 0, 325, 186], text: 'An iron chandelier. Only some of the candles are lit.' },
     },
     gallery: {
-      case:     { kind: 'mark', label: 'Display case', box: [655, 330, 250, 330] },
-      horn:     { kind: 'hide', label: 'Gramophone', box: [160, 300, 210, 360] },
-      curtain:  { kind: 'slot', label: 'Curtains', box: [415, 110, 190, 540], near: 'behind the curtain', dud: 'You sweep the curtain aside. A moth looks back at you, offended.' },
-      painting: { kind: 'slot', label: 'Portrait', box: [1000, 120, 160, 220], near: 'behind the portrait', dud: 'The first Lady Gullwick. The eyes really do follow you, but that’s just good painting.' },
-      piano:    { kind: 'puzzle', puzzle: 'piano', label: 'Piano', box: [1090, 400, 400, 280], dud: 'The piano is in perfect tune and hiding nothing at all.' },
+      case:     { kind: 'mark', label: 'Display case', box: [688, 323, 268, 358] },
+      horn:     { kind: 'hide', label: 'Gramophone', box: [141, 294, 195, 384] },
+      curtain:  { kind: 'slot', label: 'Curtains', box: [311, 0, 142, 650], near: 'behind the curtain', dud: 'You sweep the curtain aside. A moth looks back at you, offended.' },
+      painting: { kind: 'slot', label: 'Portrait', box: [1220, 105, 191, 231], near: 'behind the portrait', dud: 'The first Lady Gullwick. The eyes really do follow you, but that’s just good painting.' },
+      piano:    { kind: 'puzzle', puzzle: 'piano', label: 'Piano', box: [1121, 303, 375, 436], dud: 'The piano is in perfect tune and hiding nothing at all.' },
     },
     kitchen: {
-      table:    { kind: 'state', label: 'Kitchen slate', box: [560, 620, 190, 150] },
-      kettle:   { kind: 'hide', label: 'Big copper kettle', box: [545, 335, 150, 130] },
-      sink:     { kind: 'slot', label: 'Sink', box: [1010, 400, 200, 190], near: 'under the sink', dud: 'Dishwater, a wooden spoon and one very surprised spider.' },
-      mat:      { kind: 'slot', label: 'Coal scuttle', box: [330, 545, 120, 130], near: 'in the coal scuttle', dud: 'Coal. You now have coal on your cuffs too.' },
-      icebox:   { kind: 'tool', tool: 'icepick', label: 'Ice box', box: [1260, 310, 190, 350] },
-      count:    { kind: 'count', label: 'Pickle jars', box: [125, 200, 265, 110], text: 'Jars of pickled eggs, labelled by year. Best not to open one.' },
+      table:    { kind: 'state', label: 'Kitchen slate', box: [574, 536, 163, 81] },
+      kettle:   { kind: 'hide', label: 'Big copper kettle', box: [610, 383, 125, 108] },
+      sink:     { kind: 'slot', label: 'Sink', box: [1004, 308, 237, 357], near: 'under the sink', dud: 'Dishwater, a wooden spoon and one very surprised spider.' },
+      mat:      { kind: 'slot', label: 'Coal scuttle', box: [276, 549, 89, 123], near: 'in the coal scuttle', dud: 'Coal. You now have coal on your cuffs too.' },
+      icebox:   { kind: 'tool', tool: 'icepick', label: 'Ice box', box: [1235, 296, 243, 373] },
+      count:    { kind: 'count', label: 'Pickle jars', box: [104, 254, 280, 68], text: 'Jars of pickled eggs, labelled by year. Best not to open one.' },
     },
     library: {
-      teatable: { kind: 'state', label: 'Reading table', box: [985, 470, 130, 190] },
-      atlas:    { kind: 'hide', label: 'Giant atlas', box: [380, 420, 180, 240] },
-      ladder:   { kind: 'slot', label: 'Library ladder', box: [205, 130, 120, 520], near: 'at the top of the library ladder', dud: 'You climb up and find “Moths of the North, Volume 9”. No one has ever borrowed it.' },
-      hearth:   { kind: 'tool', tool: 'poker', label: 'Fireside irons', box: [875, 430, 80, 215] },
-      basket:   { kind: 'puzzle', puzzle: 'letter', label: 'Waste basket', box: [1330, 560, 120, 130], dud: 'Orange peel and an unfinished crossword. Seven across is “alibi”.' },
-      count:    { kind: 'count', label: 'Storm painting', box: [625, 100, 280, 170], text: '“The Wreck of the Patience”, in oils. Gulls wheel over the waves.' },
+      teatable: { kind: 'state', label: 'Reading table', box: [1016, 450, 146, 112] },
+      atlas:    { kind: 'hide', label: 'Giant atlas', box: [389, 365, 137, 157] },
+      ladder:   { kind: 'slot', label: 'Library ladder', box: [159, 7, 158, 676], near: 'at the top of the library ladder', dud: 'You climb up and find “Moths of the North, Volume 9”. No one has ever borrowed it.' },
+      hearth:   { kind: 'tool', tool: 'poker', label: 'Fireside irons', box: [972, 528, 64, 138] },
+      basket:   { kind: 'puzzle', puzzle: 'letter', label: 'Waste basket', box: [1360, 622, 103, 96], dud: 'Orange peel and an unfinished crossword. Seven across is “alibi”.' },
+      count:    { kind: 'count', label: 'Storm painting', box: [606, 101, 318, 205], text: '“The Wreck of the Patience”, in oils. Gulls wheel over the waves.' },
     },
     study: {
-      dictaphone: { kind: 'state', label: 'Dictating machine', box: [1130, 465, 150, 190] },
-      globe:    { kind: 'hide', label: 'Standing globe', box: [170, 380, 190, 290] },
-      typewriter: { kind: 'slot', label: 'Typewriter', box: [610, 400, 150, 120], near: 'behind the typewriter', dud: 'Someone has typed “the quick brown fox” eleven times. The fox is not a suspect.' },
-      cabinet:  { kind: 'slot', label: 'Filing cabinet', box: [1310, 330, 140, 330], near: 'at the back of the filing cabinet', dud: 'Filed under S for “Sandwich, emergency”. You leave it where it is.' },
-      keys:     { kind: 'tool', tool: 'key', label: 'Key board', box: [1090, 170, 170, 170] },
-      desk:     { kind: 'puzzle', puzzle: 'code', label: 'Locked drawer', box: [800, 530, 190, 130], dud: 'The drawer slides open. Paper clips and a very old toffee.' },
-      count:    { kind: 'count', label: 'Stacked ledgers', box: [470, 370, 130, 150], text: 'A tower of household ledgers, waiting to be balanced in both senses.' },
+      dictaphone: { kind: 'state', label: 'Dictating machine', box: [1169, 418, 110, 110] },
+      globe:    { kind: 'hide', label: 'Standing globe', box: [88, 384, 214, 310] },
+      typewriter: { kind: 'slot', label: 'Typewriter', box: [630, 451, 119, 99], near: 'behind the typewriter', dud: 'Someone has typed “the quick brown fox” eleven times. The fox is not a suspect.' },
+      cabinet:  { kind: 'slot', label: 'Filing cabinet', box: [1316, 337, 156, 329], near: 'at the back of the filing cabinet', dud: 'Filed under S for “Sandwich, emergency”. You leave it where it is.' },
+      keys:     { kind: 'tool', tool: 'key', label: 'Key board', box: [1093, 196, 185, 153] },
+      desk:     { kind: 'puzzle', puzzle: 'code', label: 'Locked drawer', box: [806, 562, 122, 58], dud: 'The drawer slides open. Paper clips and a very old toffee.' },
+      count:    { kind: 'count', label: 'Stacked ledgers', box: [476, 420, 96, 132], text: 'A tower of household ledgers, waiting to be balanced in both senses.' },
     },
     attic: {
-      cot:      { kind: 'state', label: 'Old cot', box: [1080, 520, 260, 160] },
-      bath:     { kind: 'hide', label: 'Tin bath under the leak', box: [570, 590, 260, 130] },
-      mirror:   { kind: 'slot', label: 'Tall mirror', box: [395, 290, 130, 360], near: 'behind the tall mirror', dud: 'Just you, holding a torch and looking suspicious.' },
-      dummy:    { kind: 'slot', label: 'Dressmaker’s dummy', box: [930, 300, 110, 360], near: 'behind the dressmaker’s dummy', dud: 'It’s wearing a half-finished waistcoat and an air of mystery. Only the waistcoat is real.' },
-      easel:    { kind: 'tool', tool: 'palette', label: 'Easel', box: [235, 320, 150, 340] },
-      trunk:    { kind: 'puzzle', puzzle: 'cipher', label: 'Travelling trunk', box: [1130, 690, 280, 150], dud: 'The trunk is full of theatre costumes. You resist the pirate hat.' },
-      count:    { kind: 'count', label: 'Hat boxes', box: [1350, 380, 190, 280], text: 'Striped hat boxes, stacked any old how.' },
+      cot:      { kind: 'state', label: 'Old cot', box: [1022, 468, 384, 235] },
+      bath:     { kind: 'hide', label: 'Tin bath under the leak', box: [515, 584, 348, 153] },
+      mirror:   { kind: 'slot', label: 'Tall mirror', box: [401, 280, 177, 389], near: 'behind the tall mirror', dud: 'Just you, holding a torch and looking suspicious.' },
+      dummy:    { kind: 'slot', label: 'Dressmaker’s dummy', box: [943, 355, 81, 316], near: 'behind the dressmaker’s dummy', dud: 'It’s wearing a half-finished waistcoat and an air of mystery. Only the waistcoat is real.' },
+      easel:    { kind: 'tool', tool: 'palette', label: 'Easel', box: [194, 292, 189, 386] },
+      trunk:    { kind: 'puzzle', puzzle: 'cipher', label: 'Travelling trunk', box: [1076, 668, 352, 193], dud: 'The trunk is full of theatre costumes. You resist the pirate hat.' },
+      count:    { kind: 'count', label: 'Hat boxes', box: [1400, 345, 190, 380], text: 'Striped hat boxes, stacked any old how.' },
     },
     conservatory: {
-      bench:    { kind: 'state', label: 'Garden bench', box: [1130, 480, 290, 180] },
-      fountain: { kind: 'hide', label: 'Lily fountain', box: [610, 400, 360, 270] },
-      potting:  { kind: 'slot', label: 'Potting bench', box: [170, 480, 270, 180], near: 'among the flowerpots', dud: 'Compost, twine and a snail named Gerald, according to the label.' },
-      door:     { kind: 'slot', label: 'Watering can', box: [1010, 580, 110, 110], near: 'behind the watering can', dud: 'Half a can of rainwater and a leaf.' },
-      count:    { kind: 'count', label: 'Orchids', box: [190, 330, 240, 145], text: 'Prize orchids. The card says “Do not sing to them”.' },
+      bench:    { kind: 'state', label: 'Garden bench', box: [1087, 450, 500, 282] },
+      fountain: { kind: 'hide', label: 'Lily fountain', box: [560, 490, 462, 250] },
+      potting:  { kind: 'slot', label: 'Potting bench', box: [106, 462, 340, 208], near: 'among the flowerpots', dud: 'Compost, twine and a snail named Gerald, according to the label.' },
+      door:     { kind: 'slot', label: 'Watering can', box: [990, 612, 135, 97], near: 'behind the watering can', dud: 'Half a can of rainwater and a leaf.' },
+      count:    { kind: 'count', label: 'Orchids', box: [112, 300, 390, 114], text: 'Prize orchids. The card says “Do not sing to them”.' },
     },
     boathouse: {
-      crate:    { kind: 'state', label: 'Lantern and tide post', box: [1010, 500, 130, 170] },
-      engine:   { kind: 'hide', label: 'Motorboat engine box', box: [690, 520, 200, 110] },
-      bench:    { kind: 'slot', label: 'Workbench', box: [1190, 440, 270, 210], near: 'under the workbench', dud: 'Varnish, sandpaper and a half-carved duck.' },
-      rope:     { kind: 'slot', label: 'Coiled rope', box: [255, 640, 170, 110], near: 'under the coiled rope', dud: 'You lift the rope. A crab salutes and leaves.' },
-      tackle:   { kind: 'tool', tool: 'magnet', label: 'Fishing tackle', box: [145, 210, 190, 260] },
-      fuse:     { kind: 'puzzle', puzzle: 'wires', label: 'Fuse box', box: [1230, 200, 150, 170], dud: 'The fuse box is humming along nicely. Nothing hidden inside.' },
-      count:    { kind: 'count', label: 'Lobster pots', box: [1320, 660, 260, 210], text: 'Lobster pots. Nobody home.' },
+      crate:    { kind: 'state', label: 'Lantern and tide post', box: [1068, 381, 145, 350] },
+      engine:   { kind: 'hide', label: 'Motorboat engine box', box: [681, 568, 165, 99] },
+      bench:    { kind: 'slot', label: 'Workbench', box: [1189, 478, 336, 191], near: 'under the workbench', dud: 'Varnish, sandpaper and a half-carved duck.' },
+      rope:     { kind: 'slot', label: 'Coiled rope', box: [145, 695, 182, 126], near: 'under the coiled rope', dud: 'You lift the rope. A crab salutes and leaves.' },
+      tackle:   { kind: 'tool', tool: 'magnet', label: 'Fishing tackle', box: [142, 250, 220, 386] },
+      fuse:     { kind: 'puzzle', puzzle: 'wires', label: 'Fuse box', box: [1286, 236, 112, 152], dud: 'The fuse box is humming along nicely. Nothing hidden inside.' },
+      count:    { kind: 'count', label: 'Lobster pots', box: [1158, 651, 441, 201], text: 'Lobster pots. Nobody home.' },
+    },
+  };
+
+  /* Things that are only there to be poked at. They cost no time and prove nothing. lamp: which lamps the switch works. */
+  const POKES = {
+    hall: {
+      door:     { label: 'Front door', box: [643, 238, 201, 411], text: 'Bolted, chained and bolted again. The storm has tried the handle twice and gone away in a sulk.' },
+      post:     { label: 'The post', box: [649, 628, 150, 58], text: 'Two bills, a seed catalogue and a postcard from a man who is having a lovely time in Whitby.' },
+      tablelamp: { label: 'Table lamp', box: [266, 446, 72, 84], lamp: 'buzz', on: 'It buzzes, thinks about it, and comes back on.', out: 'Click. The telephone table has gone very dark and rather sinister.' },
+      tubes:    { label: 'Speaking tubes', box: [215, 35, 106, 361], text: 'You blow down the one marked “Kitchen”. After a moment the kitchen blows back.' },
+      fern:     { label: 'Potted fern', box: [211, 511, 139, 189], text: 'It has lived in this hall for thirty years on cold tea and spite.' },
+      boots:    { label: 'Wellingtons', box: [498, 585, 64, 78], text: 'There’s a newt in the left one. He was here first, so you apologise.' },
+      barometer: { label: 'Barometer', box: [975, 315, 66, 65], text: 'The needle points to “Stormy”. Underneath, in pencil, somebody has added “obviously”.' },
+      statue:   { label: 'Bronze lamp', box: [1211, 304, 65, 186], text: 'She has been holding that lamp up since 1911 and would like a sit down.' },
+      admiral:  { label: 'The Admiral', box: [1183, 14, 206, 246], text: 'Admiral Gullwick. He crossed every ocean there is, and got lost twice on the way to the bathroom.' },
+      bags:     { label: 'Luggage', box: [1406, 545, 193, 217], text: 'Somebody’s aunt left it here in 1922. Nobody has dared to open it, in case she’s still cross.' },
+      bucket:   { label: 'Bucket', box: [1313, 685, 86, 75], text: 'Drip. You wait. Drip. You leave before it becomes a hobby.' },
+    },
+    gallery: {
+      curtain2: { label: 'The other curtain', box: [582, 0, 141, 650], text: 'Velvet, dust and a cricket ball. It has been there since a very exciting summer.' },
+      sun:      { label: 'Sunburst lamp', box: [709, 96, 221, 175], lamp: 'lamp', on: 'The sun comes up. It’s the only one you’ll see tonight.', out: 'Sunset. The whole room holds its breath.' },
+      sea:      { label: 'Picture of the sea', box: [992, 112, 178, 165], text: '“Calm Evening off Gullwick Point”. It must be a very old painting.' },
+      metronome: { label: 'Metronome', box: [1172, 437, 58, 59], text: 'Tick. Tock. Tick. You put it back before you start marching.' },
+      cello:    { label: 'Cello', box: [985, 395, 108, 271], text: 'You pluck the low string. Somewhere in the house a dog sits up and has a think.' },
+      harp:     { label: 'Harp', box: [0, 331, 137, 415], text: 'Eleven strings are missing. The spiders have replaced nine of them, and done it rather well.' },
+      bucket:   { label: 'Bucket', box: [885, 631, 68, 58], text: 'Rainwater, in B flat.' },
+    },
+    kitchen: {
+      range:    { label: 'Kitchen range', box: [354, 475, 399, 194], text: 'It has been alight since the old King’s birthday. Nobody can remember which king.' },
+      logs:     { label: 'Log basket', box: [120, 596, 118, 99], text: 'Logs, kindling and a croquet hoop. It was a long winter.' },
+      broom:    { label: 'Broom', box: [350, 372, 58, 278], text: 'Worn down on one side only. Whoever sweeps in here always starts from the left.' },
+      bread:    { label: 'Loaf of bread', box: [396, 556, 112, 66], text: 'You knock on it. It’s either done or somebody’s in.' },
+      bells:    { label: 'Servants’ bells', box: [755, 110, 232, 123], lamp: 'buzz', on: 'The little red bulb is back, buzzing like a wasp in a jam jar.', out: 'You tap the red bulb and it goes out. The silence is delicious.' },
+      pans:     { label: 'Pots and pans', box: [775, 249, 206, 102], text: 'You try not to touch them. You touch them. Everybody in the house now knows you’re in the kitchen.' },
+      bucket:   { label: 'Mop and bucket', box: [1273, 384, 98, 331], text: 'Grey water and a very tired mop. You know exactly how it feels.' },
+      mouse:    { label: 'Mouse hole', box: [904, 600, 58, 58], text: 'Two bright eyes and a crumb of cheese. The mouse would like to speak to a solicitor.' },
+    },
+    library: {
+      owl:      { label: 'Stuffed owl', box: [1222, 278, 58, 67], text: 'It looks wise, but it’s full of sawdust. You’ve met people like that.' },
+      steps:    { label: 'Little steps', box: [1357, 400, 132, 278], text: 'For reaching the third shelf. A second, smaller set would be handy for reaching these.' },
+      mclock:   { label: 'Mantel clock', box: [721, 336, 87, 58], text: 'It stopped at twenty to four in 1926, and has been right twice a day ever since.' },
+      bellows:  { label: 'Bellows', box: [590, 542, 58, 139], text: 'You give them a squeeze. The fire perks up and so do you.' },
+      standlamp: { label: 'Standard lamp', box: [1311, 346, 94, 333], lamp: 'buzz', on: 'It hums, blinks twice and gets on with it.', out: 'Off. The armchair looks a good deal more suspicious now.' },
+    },
+    study: {
+      lamp:     { label: 'Desk lamp', box: [835, 461, 85, 85], lamp: 'lamp', on: 'The desk comes back, and nothing on it has moved. Good.', out: 'Dark. You can hear the filing cabinet settling.' },
+      sandwich: { label: 'Half a sandwich', box: [920, 512, 58, 58], text: 'Cheese and pickle, one bite taken. The rest was filed.' },
+      moths:    { label: 'Case of moths', box: [163, 144, 173, 133], text: 'Every one is labelled in tiny handwriting. The last label just says “ate my scarf”.' },
+      radio:    { label: 'Wireless', box: [1007, 399, 87, 96], text: '“…gales in all areas. Repeat, all areas. Please stop asking.”' },
+      keylamp:  { label: 'Picture light', box: [1156, 142, 82, 58], lamp: 'buzz', on: 'A smart tap, and on it comes again.', out: 'It goes out with a small, offended ping.' },
+      bin:      { label: 'Wastepaper bin', box: [343, 594, 75, 80], text: 'Nine drafts of a letter to the council about the gulls. They get shorter, and ruder.' },
+    },
+    attic: {
+      star:     { label: 'Theatre star', box: [1043, 186, 212, 253], lamp: 'buzz', on: 'Fizz, flicker, and there it is. Still a star, whatever the bulbs think.', out: 'You pull the plug. Somewhere a ghost says “Well, really”.' },
+      cage:     { label: 'Birdcage', box: [65, 494, 101, 119], text: 'Empty, with the door open and a tiny ladder outside. Good for him.' },
+      masks:    { label: 'Theatre masks', box: [560, 141, 93, 121], text: 'One has just heard the joke. The other one was told it.' },
+      horse:    { label: 'Rocking horse', box: [158, 550, 283, 241], text: 'He creaks forward, creaks back, and gives you a look that says he remembers a better class of rider.' },
+      ghost:    { label: 'Something under a sheet', box: [1306, 406, 230, 270], text: 'You count to three and lift the sheet. It’s a chair. You both pretend that didn’t happen.' },
+      lantern:  { label: 'Storm lantern', box: [289, 128, 58, 105], lamp: 'lamp', on: 'Lit again. The rafters look almost friendly.', out: 'You turn it down. Now there’s only the moon, and she isn’t saying anything.' },
+    },
+    conservatory: {
+      heron:    { label: 'Bronze heron', box: [744, 352, 118, 136], text: 'He has been watching that pool for forty years. The fish have never once let on.' },
+      gerald:   { label: 'Gerald', box: [432, 644, 58, 58], text: 'Gerald has moved eleven inches since Tuesday. He has an alibi for every one of them.' },
+      gnome:    { label: 'Garden gnome', box: [4, 596, 104, 129], text: 'He’s been fishing down the drain all evening. You ask if they’re biting. He says nothing, which is professional.' },
+      fern:     { label: 'Tree fern', box: [0, 533, 182, 275], text: 'It tickles. You are now wearing some of it.' },
+      lanternl: { label: 'Hanging lantern', box: [257, 0, 79, 233], lamp: 'lamp', on: 'Warm light, and forty surprised moths.', out: 'The leaves close in a little. They were waiting for that.' },
+      lanternr: { label: 'Faulty lantern', box: [1319, 0, 79, 213], lamp: 'buzz', on: 'You flick it with one finger. It comes on out of fright.', out: 'It was going to go out anyway. You’ve only saved it the trouble.' },
+    },
+    boathouse: {
+      floats:   { label: 'Glass floats', box: [362, 132, 74, 173], text: 'You see yourself three times, upside down, looking no cleverer.' },
+      anchor:   { label: 'Anchor', box: [41, 484, 175, 203], text: 'You try to lift it. The anchor wins, as anchors do.' },
+      bulb:     { label: 'Bare bulb', box: [1262, 0, 71, 240], lamp: 'buzz', on: 'It crackles, and then it glows. You step back a bit.', out: 'Off. The fuse box hums a little louder to keep its spirits up.' },
+      lantern:  { label: 'Hanging lantern', box: [212, 0, 77, 227], lamp: 'lamp', on: 'Better. The sea looks further away with the light on.', out: 'Now it’s only you, the tide and the lighthouse.' },
+      gull:     { label: 'Gull', box: [1134, 320, 98, 71], text: 'It’s a real one. It has been sitting there all night, judging the knots.' },
     },
   };
 
   /* Where the guest in each room stands: x (feet centre), y (feet), height in px. */
   const STAND = {
-    hall: [775, 850, 500], gallery: [545, 850, 520], kitchen: [885, 850, 510], library: [1230, 850, 510],
-    study: [395, 850, 520], attic: [878, 860, 480], conservatory: [510, 850, 510], boathouse: [545, 850, 500],
+    hall: [905, 858, 510], gallery: [530, 850, 520], kitchen: [880, 850, 510], library: [880, 850, 505],
+    study: [1062, 850, 500], attic: [100, 862, 505], conservatory: [452, 850, 510], boathouse: [520, 852, 510],
   };
 
   const TOOLS = {
@@ -224,17 +298,17 @@
     height: v => v === 'tall' ? 'I saw a shadow on the wall, putting something in my coat pocket. It had to stoop.' : 'I saw a shadow on the wall, putting something in my coat pocket. It was up on its toes to reach.',
     hand: v => `I saw a hand come round the cloakroom door and slip something into my coat. It was the ${v} hand.`,
     scent: v => `I never saw a face. But the letter smelled of ${v}, and so did my pocket, for days.`,
-    place: v => v === 'staff' ? 'The cloakroom was locked when that letter got into my coat. Only the staff have the key.' : 'The letter was written on the back of a ferry ticket. The people who work here don’t need tickets.',
+    place: (v, staff) => v === 'staff' ? 'The cloakroom was locked when that letter got into my coat. Only the staff have the key.' : `The letter was written on the back of a ferry ticket. ${staff ? 'Those of us who work here' : 'The people who work here'} don’t need tickets.`,
   };
   const PLACE = { say: { staff: 'works in the house', guest: 'came as a guest' } };
   /* On the fourth night there's also a page of the sale catalogue under the timer: half of the reason behind it all. */
   const WEDGE = {
-    sold: { text: 'Under the timer is a page of the catalogue for Saturday’s sale. Somebody has pencilled a price beside every treasure, in Austrian money.', short: 'The Magpie meant to sell the treasures' },
+    sold: { text: 'Under the timer is a page of the catalogue for Saturday’s sale. Somebody has written a price beside every treasure, in Austrian money.', short: 'The Magpie meant to sell the treasures' },
     kept: { text: 'Under the timer is a page of the catalogue for Saturday’s sale. Somebody has scratched out the word SALE so hard that the paper has torn.', short: 'The Magpie never meant to sell the treasures' },
   };
   /* What the Magpie wanted all along. Two finds on the last night settle it. */
   const FATE = {
-    sold: { title: 'The Magpie’s nest', text: 'There’s a loose brick beside the fuse box, scraped clean as if it was moved only tonight. Behind it is a hollow lined with black and white feathers: the Magpie’s nest. Inside are five packing labels, one for each treasure, addressed to a dealer in Vienna. Every label has a price on it.', short: 'The Magpie meant to sell the treasures' },
+    sold: { title: 'The Magpie’s nest', text: 'There’s a loose brick beside the fuse box, scraped clean as if it was moved only tonight. Behind it is a hollow lined with black and white feathers: the Magpie’s nest. Inside are five packing labels, one for each night’s treasure, addressed to a dealer in Vienna. The top one has a price on it already.', short: 'The Magpie meant to sell the treasures' },
     kept: { title: 'The Magpie’s nest', text: 'There’s a loose brick beside the fuse box, scraped clean as if it was moved only tonight. Behind it is a hollow lined with black and white feathers: the Magpie’s nest. Inside is a sketchbook with a careful drawing of each treasure. Under every one is written “NOT FOR SALE”.', short: 'The Magpie never meant to sell the treasures' },
   };
   const GRUDGE = {
@@ -262,19 +336,19 @@
 
   /* Marks the thief left on things taken from the music room. {near} = where it was dropped. */
   const TRAITS = {
-    hair: { label: 'Hair', values: ['dark', 'red', 'silver'], say: { dark: 'dark hair', red: 'red hair', silver: 'silver hair' },
+    hair: { label: 'Hair', thing: 'the cushion from the display case', values: ['dark', 'red', 'silver'], say: { dark: 'dark hair', red: 'red hair', silver: 'silver hair' },
       title: { dark: 'A dark hair', red: 'A red hair', silver: 'A silver hair' },
       text: v => `The velvet cushion from the display case, dumped {near}. One ${v} hair is caught in the pile.`, list: v => `The thief has ${v} hair` },
-    height: { label: 'Height', values: ['tall', 'short'], say: { tall: 'tall', short: 'short' },
+    height: { label: 'Height', thing: 'the clapper from the burglar bell', values: ['tall', 'short'], say: { tall: 'tall', short: 'short' },
       title: { tall: 'A high reach', short: 'Something to stand on' },
       text: v => v === 'tall' ? 'The clapper from the music room’s burglar bell, found {near}. The bell hangs nine feet up, and nobody had moved a chair. The thief is tall.' : 'The clapper from the music room’s burglar bell, found {near}. It’s wrapped in a cushion cover with two shoe marks on it, so somebody had to stand on a cushioned stool to reach. The thief is short.', list: v => `The thief is ${v}` },
-    hand: { label: 'Hand', values: ['left', 'right'], say: { left: 'left-handed', right: 'right-handed' },
+    hand: { label: 'Hand', thing: 'the cord from the display case', values: ['left', 'right'], say: { left: 'left-handed', right: 'right-handed' },
       title: { left: 'A left-handed knot', right: 'A right-handed knot' },
       text: v => `The cord from the display case, found {near}. It’s been tied off in a hurry, and the knot is wound the way a ${v}-handed person winds it.`, list: v => `The thief is ${v}-handed` },
-    shoes: { label: 'Shoes', values: ['hobnail', 'smooth', 'rubber'], say: { hobnail: 'hobnail boots', smooth: 'smooth-soled shoes', rubber: 'rubber-soled shoes' },
+    shoes: { label: 'Shoes', thing: 'the nameplate from the display case', values: ['hobnail', 'smooth', 'rubber'], say: { hobnail: 'hobnail boots', smooth: 'smooth-soled shoes', rubber: 'rubber-soled shoes' },
       title: { hobnail: 'A hobnail print', smooth: 'A smooth print', rubber: 'A criss-cross print' },
       text: v => `The nameplate from the display case, found {near}. Somebody trod on it: ${{ hobnail: 'rows of little dents from a hobnailed boot', smooth: 'one long, smooth smear with no tread at all', rubber: 'the crisp criss-cross of a rubber sole' }[v]}.`, list: v => `The thief wore ${{ hobnail: 'hobnail boots', smooth: 'smooth-soled shoes', rubber: 'rubber soles' }[v]}` },
-    scent: { label: 'Scent', values: ['pipe smoke', 'lavender', 'peppermint'], say: { 'pipe smoke': 'smells of pipe smoke', lavender: 'smells of lavender', peppermint: 'smells of peppermint' },
+    scent: { label: 'Scent', thing: 'the dust cloth from the display case', values: ['pipe smoke', 'lavender', 'peppermint'], say: { 'pipe smoke': 'smells of pipe smoke', lavender: 'smells of lavender', peppermint: 'smells of peppermint' },
       title: { 'pipe smoke': 'A smoky cloth', lavender: 'A lavender cloth', peppermint: 'A minty cloth' },
       text: v => `The dust cloth from the display case, stuffed {near}. It smells strongly of ${v}.`, list: v => `The thief smells of ${v}` },
   };
@@ -465,6 +539,6 @@
     boathouse: { what: 'lobster pots in the boathouse', min: 2, max: 6 },
   };
 
-  const D = { TONE, TOPIC, WHYS, TIMER, SIGN, PLACE, WEDGE, FATE, GRUDGE, GRAND, ROOMS, STATES, SPOTS, STAND, TOOLS, MARKS, FITS, HIDES, LEVELS, TOUCH, METAL, METAL_LAST, SIZE, TRAITS, SUSPECTS, TREASURES, LADY, GADGETS, TWISTS, COUNTS };
+  const D = { TONE, TOPIC, WHYS, TIMER, SIGN, PLACE, WEDGE, FATE, GRUDGE, GRAND, ROOMS, STATES, SPOTS, POKES, STAND, TOOLS, MARKS, FITS, HIDES, LEVELS, TOUCH, METAL, METAL_LAST, SIZE, TRAITS, SUSPECTS, TREASURES, LADY, GADGETS, TWISTS, COUNTS };
   if (typeof module !== 'undefined') module.exports = D; else root.D = D;
 })(this);

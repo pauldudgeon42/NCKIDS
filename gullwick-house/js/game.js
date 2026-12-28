@@ -1,14 +1,14 @@
 /* The game itself: what's on screen, what you've found, the clock, the notebook and the accusation. */
 (function () {
   const $ = id => document.getElementById(id);
-  const SAVE = 'gullwick.run3', BOOK = 'gullwick.casebook', PREFS = 'gullwick.prefs';
+  const SAVE = 'gullwick.run4', BOOK = 'gullwick.casebook', PREFS = 'gullwick.prefs';
   const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (err) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (err) { /* private window: play on without saving */ } }, del(k) { try { localStorage.removeItem(k); } catch (err) { /* same */ } } };
   const prefs = Object.assign({ sound: true, music: true, spots: matchMedia('(hover: none)').matches }, store.get(PREFS, {}));
   Object.assign(Sound.on, { sound: prefs.sound, music: prefs.music });
   const book = Object.assign({ runs: 0, wins: 0, solved: 0, caught: {}, magpies: {}, endings: {}, log: [] }, store.get(BOOK, {}));
   const { COST, NIGHTS, START, list, cap } = Case;
   let S = null, C = null, sheet = null, talk = null, pinA = null, filter = 'all', pick = {};
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  
 
   const has = id => S.known.includes(id), gear = g => S.gadgets.includes(g), clue = id => C.clue[id];
   const nm = s => D.SUSPECTS[s].name, T = () => D.TREASURES[C.treasure].name;
@@ -50,11 +50,11 @@
       case 'worry': return { title: `${V.name}’s worry`, text: `“${V.worry[k.value]}”`, short: cap(D.TOPIC[k.value].mind) };
       case 'topic': return { ...D.TOPIC[k.value], text: fill(D.TOPIC[k.value].text, k) };
       case 'tone': return D.TONE[k.value];
-      case 'fate': { if (k.from) return { title: 'A page of the catalogue', text: `From your notes on night 4. ${D.WEDGE[k.value].text}`, short: D.WEDGE[k.value].short }; const f = D.FATE[k.value], t = clue(k.sign); return { ...f, text: `${f.text} And one last timer, still warm. ${D.TIMER[t.trait].text(t.value)}` }; }
+      case 'fate': { if (k.from) return { title: 'A page of the catalogue', text: `From your notes on night 4. ${D.WEDGE[k.value].text}`, short: D.WEDGE[k.value].short }; const f = D.FATE[k.value], t = clue(k.sign); return { ...f, text: `${f.text} Wired to the fuses is one last timer, still warm. ${D.TIMER[t.trait].text(t.value)}` }; }
       case 'grudge': return k.from ? { title: `${nm(k.by)}’s tip`, text: `${nm(k.by)} once wrote back, and asked what the Magpie had against Lady Gullwick. The answer: “${D.GRUDGE[k.value].said}”`, short: D.GRUDGE[k.value].short } : D.GRUDGE[k.value];
       case 'mag': {
         const t = D.TIMER[k.trait], old = k.night !== S.night, said = signSaid(k), tip = said;
-        if (said) return { title: `${nm(tip[2])}’s tip`, text: `“${D.SIGN[k.trait](k.value)}”`, short: t.short(k.value) };
+        if (said) return { title: `${nm(tip[2])}’s tip`, text: `“${D.SIGN[k.trait](k.value, D.SUSPECTS[tip[2]].place === 'staff')}”`, short: t.short(k.value) };
         return { title: old ? `The timer from night ${k.night}` : C.last ? 'The last timer' : 'A clockwork timer', text: `${old ? `From your notes on night ${k.night}.` : C.last ? 'Wired to the fuses, and still warm.' : D.TIMER.text} ${t.text(k.value)}${k.wedge && !old ? ` ${D.WEDGE[k.wedge].text}` : ''}`, short: t.short(k.value) }; }
       case 'absent': return { title: `${V.name} was away`, text: `${V.name} wasn’t in the house on night ${k.night}. Somebody wound the timer in the boathouse that evening, so it wasn’t ${V.name}.`, short: 'Can’t be the Magpie' };
       case 'not': return { title: `${nm(k.by)}’s tip`, text: `${nm(k.by)} and ${V.name} were hanging up their coats together when the Magpie’s letter turned up. So it isn’t ${V.name}.`, short: `Clears ${V.name}` };
@@ -92,15 +92,17 @@
   function mark(col, id, m) { S.marks[`${col}.${id}`] = m; }
 
   /* ---------- the scene ---------- */
-  const variant = r => ({ n: C.counts[r] || 0, gone: Object.values(D.SPOTS[r]).some(s => s.tool && C.missing.includes(s.tool)), mark: r === 'gallery' ? C.clue.mark.value : '' });
+  /* What this room looks like tonight, and which of its doors and drawers have been opened. */
+  const OPENS = { kitchen: ['sink'], study: ['cabinet', 'desk'], attic: ['trunk'] };
+  const isOpen = (r, id) => { const s = D.SPOTS[r][id]; return s.kind === 'puzzle' && C.puzzles[s.puzzle] ? !!S.solved[s.puzzle] : !!S.done[`${r}.${id}`]; };
+  const variant = r => ({ n: C.counts[r] || 5, gone: Object.values(D.SPOTS[r]).some(s => s.tool && C.missing.includes(s.tool)), mark: r === 'gallery' && C.clue.mark.value, state: C.clue[`state:${r}`] && C.clue[`state:${r}`].value, level: r === 'hall' && C.clue.level.value, open: (OPENS[r] || []).filter(id => isOpen(r, id)) });
   let drawn = null;
   function scene(id) {
-    const html = id === 'title' ? Scenes.img('title') : Scenes.img(id, variant(id)); if (drawn === html) return; drawn = html;
-    const box = $('scene'), t = document.createElement('div'); t.className = 'layer'; t.innerHTML = html; const im = t.firstElementChild;
-    const show = () => { if (drawn !== html) return; box.append(t); requestAnimationFrame(() => t.classList.add('in')); setTimeout(() => { while (box.firstElementChild !== t && box.children.length > 1) box.firstElementChild.remove(); }, 600); };
-    im.decode ? im.decode().then(show, show) : show();
-    $('lights').innerHTML = (Scenes.LIGHTS[id] || []).map(([x, y, r], i) => `<i style="left:${(x - r) / 16}%;top:${(y - r) / 9}%;width:${r / 8}%;height:${r / 4.5}%;animation-delay:${-i * 1.7}s"></i>`).join('');
-    weather(id);
+    const v = id === 'title' ? null : variant(id), html = Scenes.html(id, v); if (drawn === html) return; drawn = html;
+    Scenes.load(id, v).then(() => {
+      if (drawn !== html) return; const box = $('scene'), t = document.createElement('div'); t.className = 'layer'; t.innerHTML = html; box.append(t); Lights.show(id, t, Scenes.pics[id]);
+      requestAnimationFrame(() => t.classList.add('in')); setTimeout(() => { while (box.firstElementChild !== t && box.children.length > 1) box.firstElementChild.remove(); }, 600); $('stage').classList.add('ready');
+    });
   }
   function render() {
     const play = S && S.phase !== undefined; document.body.classList.toggle('playing', !!play); $('hud').hidden = !play; if (!play) return;
@@ -110,11 +112,20 @@
     const who = homes()[S.room], [x, y, h] = D.STAND[S.room], w = h * 480 / 1401;
     $('guest').innerHTML = who ? `<button data-a="talk" data-v="${who}" style="left:${(x - w / 2) / 16}%;top:${(y - h) / 9}%;width:${w / 16}%;height:${h / 9}%" aria-label="Talk to ${nm(who)}">${Art.fig(who)}<span class="tag">${nm(who)}</span></button>` : '';
   }
+  const place = ([x, y, w, h]) => `left:${x / 16}%;top:${y / 9}%;width:${w / 16}%;height:${h / 9}%`;
+  /* Things that are only there to be poked at: looking is free, and a lamp can be switched on and off. */
+  function poke(id) {
+    const s = D.POKES[S.room][id], dark = s.lamp && C.twists.includes('blackout'), lit = s.lamp && !dark && Lights.toggle(s.lamp); Sound.play(s.lamp ? 'click' : 'paper');
+    say(null, `<h3>${s.label}</h3><p>${dark ? 'Click. Nothing. Click, click. Still nothing. It’s torchlight or nothing tonight.' : s.lamp ? lit ? s.on : s.out : s.text}</p>`);
+  }
   const spotClue = (r, id) => { const s = D.SPOTS[r][id]; return s.kind === 'state' ? `state:${r}` : s.kind === 'tool' ? `tool:${s.tool}` : s.kind === 'mark' || s.kind === 'level' ? s.kind : s.kind === 'slot' ? C.slotClue[`${r}.${id}`] : s.kind === 'puzzle' ? C.puzzles[s.puzzle] : null; };
   const left = r => Object.keys(D.SPOTS[r]).filter(id => { const k = spotClue(r, id); return k && !has(k); }).length;
+  /* Clues and ordinary things feel the same to the pointer. The smaller ones go on top, and whatever a guest is standing in front of is out of reach. */
   function spots() {
+    const g = homes()[S.room] && D.STAND[S.room], gw = g && g[2] * 480 / 1401, hid = ([x, y, w, h]) => g && Math.abs(x + w / 2 - g[0]) < gw / 2 && y + h / 2 > g[1] - g[2] && y + h / 2 < g[1];
+    const all = [...Object.entries(D.POKES[S.room]).filter(([, s]) => !hid(s.box)).map(([id, s]) => [id, s, 'poke']), ...Object.entries(D.SPOTS[S.room]).map(([id, s]) => [id, s, S.done[`${S.room}.${id}`] && !(s.kind === 'puzzle' && C.puzzles[s.puzzle] && !S.solved[s.puzzle]) ? 'seen' : ''])].sort((a, b) => b[1].box[2] * b[1].box[3] - a[1].box[2] * a[1].box[3]);
     $('spots').className = prefs.spots ? 'show' : '';
-    $('spots').innerHTML = Object.entries(D.SPOTS[S.room]).map(([id, s]) => { const [x, y, w, h] = s.box; const seen = S.done[`${S.room}.${id}`] && !(s.kind === 'puzzle' && C.puzzles[s.puzzle] && !S.solved[s.puzzle]); return `<button class="${seen ? 'seen' : ''}" data-a="look" data-v="${id}" style="left:${x / 16}%;top:${y / 9}%;width:${w / 16}%;height:${h / 9}%" aria-label="${s.label}"><span class="tag">${s.label}</span><i></i></button>`; }).join('');
+    $('spots').innerHTML = all.map(([id, s, c]) => `<button class="${c}" data-a="${c === 'poke' ? 'poke' : 'look'}" data-v="${id}" style="${place(s.box)}" aria-label="${s.label}"><span class="tag">${s.label}</span>${c === 'poke' ? '' : '<i></i>'}</button>`).join('');
   }
   function hud(pop) {
     const t = START + S.used, ha = (t % 720) / 2, ma = (t % 60) * 6, end = budget();
@@ -147,7 +158,7 @@
     if (first) spend('look');
     if (k) { const fresh = learn(k); if (fresh) Sound.play('clue'); showClue(clue(k), fresh); if (fresh && clue(k).type === 'tool' && clue(k).value === 'there') toast(`Crossed off: ${D.TOOLS[clue(k).tool].a}`); }
     else { if (first) Sound.play('dud'); say(null, `<h3>${s.label}</h3><p>${s.dud}</p>`); }
-    save(); spots(); hud();
+    save(); spots(); hud(); scene(S.room);
   }
   function hideSpot(id) {
     const h = D.HIDES[id];
@@ -195,7 +206,7 @@
       <button class="btn" data-a="new" data-v="calm">Relaxed run<small>No clock, and wrong guesses cost nothing</small></button></div>
       <div class="row"><button class="link" data-a="how">How to play</button><button class="link" data-a="casebook">Casebook</button><button class="link" data-a="seed">Enter a case number</button><button class="link" data-a="prefs">Sound</button></div></div>`);
   }
-  const RULES = [['mark', 'prised', 'Search the rooms', 'Tap anything that looks interesting. Turn on “Show spots” if you’d rather not hunt.'], ['speech', '', 'Question the guests', 'Everyone tells the truth about what they saw and heard. The thief lies about where they were, and might even name a companion. Somebody else may lie too, to hide something silly.'], ['book', '', 'Pin clues together', 'In the notebook, pick two clues. If one proves or disproves the other, you’ll find out, and the names cross themselves off.'], ['accuse', '', 'Make your accusation', 'Name the thief, the tool, the hiding place and, from the second night, the reason. Get it wrong and you lose a candle, but you’ll hear how many answers were right.'], ['mag', '', 'Unmask the Magpie', 'Somebody is putting the thieves up to it. The fuse box in the boathouse gives away one thing about them each night, and you’ll need it on the last. Listen to the gossip, too: the Magpie would never point at the real thief.'], ['state', 'occupied', 'Mind the clock', 'Looking, asking, walking and searching all use up minutes. When the ferry leaves, the searching stops, so choose what matters.']];
+  const RULES = [['mark', 'prised', 'Search the rooms', 'Tap anything that looks interesting. Turn on “Show spots” if you’d rather not hunt.'], ['speech', '', 'Question the guests', 'Everyone tells the truth about what they saw and heard. The thief lies about where they were, and might even name a companion. Somebody else may lie too, to hide something silly.'], ['book', '', 'Pin clues together', 'In the notebook, pick two clues. If one proves or disproves the other, you’ll find out, and the names cross themselves off.'], ['accuse', '', 'Make your accusation', 'Name the thief, the tool, the hiding place and, from the second night, the reason. Get it wrong and you lose a candle, but you’ll hear how many answers were right.'], ['mag', '', 'Unmask the Magpie', 'Somebody is putting the thieves up to it. The fuse box in the boathouse gives away one thing about them each night, and you’ll need it on the last. Listen to the gossip, too. Now and then somebody points at the real thief, and that’s something the Magpie would never do.'], ['state', 'occupied', 'Mind the clock', 'Looking, asking, walking and searching all use up minutes. When the ferry leaves, the searching stops, so choose what matters.']];
   const how = () => openSheet('how', `<div class="paper">${shut}<h2>How to play</h2><div class="rules">${RULES.map(([i, v, h, t]) => `<div>${Art.icon(i, v)}<div><h3>${h}</h3><p>${t}</p></div></div>`).join('')}</div><p>After each solved case you can take a gadget, or let the thief talk and hear what they know.</p><p><b>Keys:</b> N notebook, H house, S show spots, Esc close.</p><button class="btn main" data-a="close">Got it</button></div>`);
   const seedSheet = err => openSheet('seed', `<div class="paper small">${shut}<h2>Enter a case number</h2><p>Every run has a case number. Type a friend’s to play exactly the same five nights.</p><form id="seedform"><input id="seedbox" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Case number" placeholder="For example GULL42">${err ? `<p class="err">${err}</p>` : ''}<button class="btn main" data-m="timed">Play it</button><button class="btn" data-m="calm">Play it relaxed</button></form></div>`);
   const prefSheet = () => openSheet('prefs', `<div class="paper small">${shut}<h2>${S && C && document.body.classList.contains('playing') ? 'Menu' : 'Sound'}</h2>${S && C && document.body.classList.contains('playing') ? `<p>Case number <b class="seed">${S.seed}</b>, night ${S.night}. Your game saves itself as you go.</p>` : ''}<div class="stack"><button class="btn" data-a="toggle" data-v="sound">Sound effects: ${prefs.sound ? 'on' : 'off'}</button><button class="btn" data-a="toggle" data-v="music">Music: ${prefs.music ? 'on' : 'off'}</button>${document.fullscreenEnabled ? '<button class="btn" data-a="full">Full screen</button>' : ''}<button class="btn" data-a="how">How to play</button>${document.body.classList.contains('playing') ? '<button class="btn" data-a="title">Save and go to the title</button>' : ''}</div></div>`);
@@ -205,7 +216,7 @@
     const was = S.night > 1 && C.week.thieves[S.night - 2];
     const gone = was && (S.pacts.includes(was) ? `${nm(was)} has gone home with a flea in ${D.SUSPECTS[was].they === 'he' ? 'his' : 'her'} ear and a promise to behave.` : `${nm(was)} has gone across on the ferry with the constable, still talking about a letter with a magpie’s feather on it.`);
     const t1 = [`On Saturday Lady Gullwick is selling her treasures. Until then she’s showing them to her friends, one a night, for five stormy nights. On the first night, at nine on the dot, every light in the house goes out. When they come back on, a glass case is empty.`,
-      `${gone} Lady Gullwick won’t hear of cancelling. “I will not be frightened out of my own music room.” The constable looks over the fuse box at seven, and finds nothing wrong with it. At nine, out go the lights.`,
+      `${gone} Lady Gullwick won’t hear of cancelling. “I will not be frightened out of my own music room,” she says. “And whoever stays away tomorrow will look very guilty indeed.” So nobody dares to. The constable looks over the fuse box at seven, and finds nothing wrong with it. At nine, out go the lights.`,
       `${gone} That’s two thieves, both put up to it by somebody who signs with a magpie’s feather, and that somebody is still in the house. Lady Gullwick sits beside the case herself, until a note calls her upstairs at five to nine. Nobody will admit to writing it. The constable has nailed the fuse box shut. By nine the nails are in a neat row on the workbench, and it all goes dark.`,
       `${gone} The faces round the table keep changing, and nobody will sit with their back to a door. The constable stands guard over the fourth treasure, until his helmet goes missing. He finds it in the rain barrel, twenty minutes too late. At nine the music room goes black.`,
       `${gone} Only four guests are left. By now everybody has heard about the letters, and nobody will fall for one. If the Magpie wants the last treasure, the Magpie will have to come and take it. Lady Gullwick asks who’ll sit up with the case. All four put a hand up, so nobody trusts anybody, and nobody sits. At nine the lights go out.`][S.night - 1];
@@ -241,7 +252,7 @@
   function magpiePage() {
     const w = C.week, b = Case.magpieBoard(C, S.facts, S.met), says = { caught: o => `Caught on night ${o.night}. Took orders, didn’t give them.`, away: (o, s) => `${w.who[s].place === 'staff' ? `Had night ${o.night} off` : `Wasn’t here on night ${o.night}`}, so couldn’t have wound the timer.`, word: () => 'Cleared by a thief who talked.', pointed: o => `Pointed at the real thief on night ${o.night}. The Magpie would never do that.`, mark: o => `Doesn’t match: ${D.TIMER[o.trait].short(w.who[w.magpie][o.trait]).replace('The Magpie', 'the Magpie')}.` };
     const fact = (ic, top, text, cls = '') => `<li class="${cls}">${ic}<span><b>${top}</b>${text}</span></li>`;
-    const got = w.timers.map((a, i) => { const v = w.who[w.magpie][a], n = i + 1; return S.facts.includes('mag:' + a) ? fact(Art.icon('timer_' + a, v), n > S.night || (S.facts.some(f => f.startsWith(`sign:${a}:`)) && !(S.night === 5 && n === 5 && S.solved.wires)) ? 'A thief’s tip' : `Night ${n}`, D.TIMER[a].short(v)) : n <= S.night ? fact(Art.icon('mag'), `Night ${n}`, n === S.night ? 'Not found yet. Try the fuse box.' : 'You never opened the fuse box.', 'miss') : ''; }).join('');
+    const got = w.timers.map((a, i) => { const v = w.who[w.magpie][a], n = i + 1, tip = n > S.night || (S.facts.some(f => f.startsWith(`sign:${a}:`)) && !(S.night === 5 && n === 5 && S.solved.wires)); return S.facts.includes('mag:' + a) ? fact(tip ? Art.icon('letter') : Art.icon('timer_' + a, v), tip ? 'A thief’s tip' : `Night ${n}`, D.TIMER[a].short(v)) : n <= S.night ? fact(Art.icon('mag'), `Night ${n}`, n === S.night ? 'Not found yet. Try the fuse box.' : 'You never opened the fuse box.', 'miss') : ''; }).join('');
     const G = D.GRAND[w.grand], more = (S.facts.includes('hint:fate') ? fact(Art.icon('wedge', G.fate), 'Under the timer, night 4', D.WEDGE[G.fate].short) : '') + (S.facts.includes('tip:grudge') ? fact(Art.icon('letter'), 'A thief’s tip', D.GRUDGE[G.grudge].short) : '');
     const seal = S.sealed ? `<p class="sealed">${Art.icon('envelope')}<span>There’s a sealed envelope at the back of the notebook, dated night ${S.sealed.night}. You’ll open it when it’s all over.</span></p>`
       : S.night < 3 || C.last ? '' : `<h3>Got a hunch?</h3><p>Write down a name, seal it in an envelope, and open it when it’s all over. You only get one.</p><div class="hunch">${b.left.map(s => `<button data-a="seal" data-v="${s}">${nm(s)}</button>`).join('')}</div>`;
@@ -295,7 +306,7 @@
     puzzle.kind = kind;
     Puzzles.open[kind]($('puz'), C, has, () => solved(kind), ({ size: D.SIZE, metal: D.METAL, tone: D.TONE, grudge: D.GRUDGE }[k.type]?.[k.value] || { lines: ['', ''] }).lines);
   }
-  function solved(kind) { if (S.solved[kind]) return; S.solved[kind] = 1; S.done[`${Case.roomOf(kind)}.${kind}`] = 1; spend('look'); closeSheet(); Sound.play('unlock'); const id = C.puzzles[kind]; learn(id); save(); spots(); showClue(clue(id), true); }
+  function solved(kind) { if (S.solved[kind]) return; S.solved[kind] = 1; S.done[`${Case.roomOf(kind)}.${kind}`] = 1; spend('look'); closeSheet(); Sound.play('unlock'); const id = C.puzzles[kind]; learn(id); save(); spots(); scene(S.room); showClue(clue(id), true); }
 
   /* ---------- accusing ---------- */
   function accuse() {
@@ -329,7 +340,7 @@
   /* What the case leaves behind: the treasure, a word from Lady Gullwick, and anybody who pointed the right way. */
   const loot = () => { const H = D.HIDES[C.hide], t = D.TREASURES[C.treasure]; return `<p>${cap(t.name)} is just where you said, in ${H.a}. ${t.found}</p>`; };
   const pointers = () => C.cast.filter(s => has(`heard:${s}`) && Case.toldOn(C, s) && s !== C.culprit);
-  const told = () => { const p = C.last ? [] : pointers(); return p.length ? `<p>${list(p.map(nm), 'and')} dropped a hint about ${nm(C.culprit)}, and it was right. ${Case.magpieBoard(C, S.facts.filter(f => f !== `pointed:${p[0]}:${S.night}`), S.met).out[p[0]] ? `One more reason to trust ${him(p[0])}.` : `The Magpie would never give away a thief who could talk, so you cross ${nm(p[0])} off the Magpie’s page.`}</p>` : ''; };
+  const told = () => { const p = C.last ? [] : pointers(); return p.length ? `<p>${list(p.map(nm), 'and')} dropped a hint about ${nm(C.culprit)}, and it was right. ${Case.magpieBoard(C, S.facts.filter(f => f !== `pointed:${p[0]}:${S.night}`), S.met).out[p[0]] ? (p[0] === C.liar ? `One fib and one true word, and the true word was the one that mattered.` : `One more reason to trust ${him(p[0])}.`) : `The Magpie would never give away a thief who could talk, so you cross ${nm(p[0])} off the Magpie’s page.`}</p>` : ''; };
   const opened = () => !C.last || !S.sealed ? '' : S.sealed.who === C.culprit ? `<p class="sealed">${Art.icon('envelope')}<span>You open the envelope you sealed on night ${S.sealed.night}. It says “${nm(S.sealed.who)}”. You ${S.phase === 'over' ? 'were right, and it’s no comfort at all' : 'knew all along'}.</span></p>` : `<p class="sealed">${Art.icon('envelope')}<span>You open the envelope you sealed on night ${S.sealed.night}. It says “${nm(S.sealed.who)}”. You put it on the fire, and nobody needs to know.</span></p>`;
   const him = s => D.SUSPECTS[s].they === 'he' ? 'him' : 'her';
   const fibber = () => C.liar ? `<p>And ${nm(C.liar)}, who lied to you as well? ${cap(D.ROOMS[C.truth].in)}, all along, with ${D.SUSPECTS[C.liar].item}.</p>` : '';
@@ -355,7 +366,7 @@
     const missed = S.night < 4 && w.timers.slice(0, S.night).find(a => !S.facts.includes(`mag:${a}`)), t = missed ? { sign: missed } : w.talk[S.night];
     if (t.not) add(`not:${t.not}`); else if (t.sign) { add(`mag:${t.sign}`); add(`sign:${t.sign}:${C.culprit}`); } else add(t.next ? `next:${S.night + 1}` : 'tip:grudge');
     S.pacts.push(C.culprit); S.phase = 'dealt'; save(); Sound.play('paper');
-    const says = t.not && [1, 2, 3].some(k => k < S.night && w.talk[k].not) ? `I never saw who it was. But it wasn’t ${nm(t.not)}. My pocket was empty when the two of us sat down to cards. Neither of us left the table, and when I went for my coat, there was the letter.` : t.not ? `I never saw who it was. But it wasn’t ${nm(t.not)}. We were hanging up our coats together when I found the letter, and ${nm(t.not)} was as surprised as I was.` : t.sign ? D.SIGN[t.sign](w.who[w.magpie][t.sign]) : t.next ? `There’s another letter on the back of mine, half rubbed out. It isn’t for me. It’s for whoever’s next. ‘${(t.next === 'size' ? D.SIZE : D.METAL)[Case.make(S.seed, S.night + 1).clue['tip:next'].value].next}’` : `I wrote back once, and asked what they had against Lady Gullwick. The answer was in my pocket the next time I looked. ‘${D.GRUDGE[t.grudge].said}’`;
+    const says = t.not && [1, 2, 3].some(k => k < S.night && w.talk[k].not) ? `I never saw who it was. But it wasn’t ${nm(t.not)}. My pocket was empty when the two of us sat down to cards. Neither of us left the table, and when I went for my coat, there was the letter.` : t.not ? `I never saw who it was. But it wasn’t ${nm(t.not)}. We were hanging up our coats together when I found the letter, and ${nm(t.not)} was as surprised as I was.` : t.sign ? D.SIGN[t.sign](w.who[w.magpie][t.sign], D.SUSPECTS[C.culprit].place === 'staff') : t.next ? `There’s another letter on the back of mine, half rubbed out. It isn’t for me. It’s for whoever’s next. ‘${(t.next === 'size' ? D.SIZE : D.METAL)[Case.make(S.seed, S.night + 1).clue['tip:next'].value].next}’` : `I wrote back once, and asked what they had against Lady Gullwick. The answer was in my pocket the next time I looked. ‘${D.GRUDGE[t.grudge].said}’`;
     openSheet('deal', `<div class="paper wide reveal"><div class="caught">${Art.fig(C.culprit)}</div><div><p class="kick">In the study, with the door shut</p><h2>${nm(C.culprit)} talks</h2><p class="line">“${says}”</p><p>${t.next ? 'You copy it into the notebook, ready for tomorrow.' : 'You write it down on the Magpie’s page.'} The constable puts his handcuffs away.</p><button class="btn main" data-a="next">On to night ${S.night + 1}</button></div></div>`, 'dim');
   }
   function finale(body) {
@@ -370,20 +381,14 @@
     openSheet('cases', `<div class="paper wide">${shut}<h2>Tess’s casebook</h2><p>${book.solved} case${book.solved === 1 ? '' : 's'} solved in ${book.runs} run${book.runs === 1 ? '' : 's'}, with ${book.wins} full week${book.wins === 1 ? '' : 's'}. Thieves caught: ${got} of ${total}. Endings seen: ${Object.keys(book.endings).length} of 8.</p><div class="lineup rogues">${Object.keys(D.SUSPECTS).map(s => `<figure class="${book.caught[s] ? '' : 'not'}"><span class="ph">${Art.por(s)}</span><figcaption>${nm(s)}<small>${book.caught[s] ? `caught ${book.caught[s]}×${book.magpies[s] ? ', and was the Magpie' : ''}` : 'not caught yet'}</small></figcaption></figure>`).join('')}</div><ul class="log">${book.log.slice(0, 12).map(g => `<li class="${g.ok ? '' : 'lost'}"><b>${cap(D.TREASURES[g.treasure].name)}</b><span>${g.ok ? '' : 'Got away: '}${nm(g.who)}, ${D.TOOLS[g.how].a}, ${D.HIDES[g.where].a}</span><small>${g.seed}, night ${g.night}</small></li>`).join('') || '<li>No cases yet. The pages are very clean.</li>'}</ul></div>`);
   }
 
-  /* ---------- weather ---------- */
-  let wx = null, drops = [];
-  function weather(id) { wx = Scenes.RAIN[id] || []; drops = wx.flatMap((b, i) => Array.from({ length: Math.round(Math.min(110, b[2] * b[3] / 2600 + 8)) }, () => ({ b: i, x: Math.random(), y: Math.random(), v: .6 + Math.random() * .7 }))); const g = $('rain').getContext('2d'); g.clearRect(0, 0, 1600, 900); if (calm) wx = []; }
-  let last = 0, bolt = 6000;
-  function frame(t) {
-    requestAnimationFrame(frame); if (t - last < 33) return; const dt = Math.min(80, t - last) / 1000; last = t;
-    if (wx && wx.length && !document.hidden) { const g = $('rain').getContext('2d'); g.clearRect(0, 0, 1600, 900); g.strokeStyle = 'rgba(200,225,245,.34)'; g.lineWidth = 2; g.beginPath(); for (const d of drops) { const [x, y, w, h] = wx[d.b]; d.y += dt * d.v * 900 / h; if (d.y > 1) { d.y = 0; d.x = Math.random(); } const X = x + d.x * w, Y = y + d.y * h, L = Math.min(26, y + h - Y); g.moveTo(X, Y); g.lineTo(X - L * .16, Y + L); } g.stroke(); }
-    if (!calm && t > bolt) { bolt = t + 16000 + Math.random() * 26000; if (wx && wx.length && !document.hidden) { $('flash').innerHTML = wx.map(([x, y, w, h]) => `<i style="left:${x / 16}%;top:${y / 9}%;width:${w / 16}%;height:${h / 9}%"></i>`).join(''); const f = $('flash'); f.className = ''; void f.offsetWidth; f.className = 'go'; setTimeout(() => Sound.play('thunder'), 700); } }
-  }
+  /* ---------- lamps and weather ---------- */
+  let last = 0; Lights.thunder = () => setTimeout(() => Sound.play('thunder'), 900);
+  function frame(t) { requestAnimationFrame(frame); if (t - last < 30 || document.hidden) return; last = t; Lights.tick(t); }
 
   /* ---------- clicks and keys ---------- */
   const busy = () => S && (S.phase !== 'play' || S.late);
   const act = {
-    look: v => busy() || look(v), search: v => busy() || search(v), talk: v => { if (busy()) return; Sound.play('paper'); openTalk(v); }, ask: v => busy() || ask(v), guide: () => busy() || guide(), hush,
+    look: v => busy() || look(v), poke: v => busy() || poke(v), search: v => busy() || search(v), talk: v => { if (busy()) return; Sound.play('paper'); openTalk(v); }, ask: v => busy() || ask(v), guide: () => busy() || guide(), hush,
     map: () => busy() || (hush(), Sound.play('paper'), map()), go: v => busy() || go(v), biscuit: () => busy() || biscuit(),
     book: () => { hush(); pinA = null; Sound.play('paper'); notebook(); }, tab: v => { filter = v; notebook(); }, card, think: () => S.late ? toast('No time left to think!') : think(), mark: cycle, item: v => { const d = describe(clue(v)); notebook({ title: d.title, text: d.text }); },
     accuse: () => { hush(); Sound.play('paper'); accuse(); }, choose: v => { const [c, i] = v.split('.'); pick[c] = i; Sound.play('click'); accuse(); }, point, lastlook: () => { hush(); notebook(); },
@@ -406,7 +411,6 @@
   $('stage').addEventListener('pointermove', ev => { const b = $('stage').getBoundingClientRect(), t = $('torch'); if (t.hidden) return; t.style.setProperty('--x', (ev.clientX - b.left) / b.width * 100 + '%'); t.style.setProperty('--y', (ev.clientY - b.top) / b.height * 100 + '%'); });
   $('spots').addEventListener('focusin', ev => { const t = $('torch'), s = ev.target.style; if (!t.hidden && s.left) { t.style.setProperty('--x', parseFloat(s.left) + parseFloat(s.width) / 2 + '%'); t.style.setProperty('--y', parseFloat(s.top) + parseFloat(s.height) / 2 + '%'); } });
 
-  document.body.insertAdjacentHTML('afterbegin', Art.defs);
   window.Game = { get S() { return S; }, get C() { return C; } };
   const hot = window.claude && window.claude.hot;
   if (hot && hot.snapshot) hot.snapshot(() => ({ playing: document.body.classList.contains('playing') }));

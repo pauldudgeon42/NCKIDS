@@ -57,15 +57,15 @@ def leaf_(tex, w, h, x=0, y=0, z=.004, rot=0, curl=.05, sag=0, seed=0, n=22, emi
     uv = [(j / (n - 1), i / (n - 1)) for i in range(n) for j in range(n)]; return mesh(g, [[i * n + j, i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j] for i in range(n - 1) for j in range(n - 1)], m, uv=uv, sharp=180)
 def feather(x, y, z, L=.6, rot=0, tilt=0, seed=0, w=.2):
     """A magpie's feather: white, edged in black, with a green and blue shine."""
-    p = T.path('p-feather')
+    p = T.path('p-feather3')
     if not os.path.exists(p):
         W, H = 420, 1200; S = np.zeros((H, W, 4)); yy, xx = np.mgrid[0:H, 0:W]; q = yy / H; u = (xx - W * .45) / (W * .5); k = np.sin(np.pi * np.clip(q * .99 + .015, 0, 1)) ** .55 * np.where(q > .8, np.clip((1 - q) / .2, 0, 1) ** .8, 1); lim = np.where(u < 0, .72, 1.0) * k; b = np.sin((yy + np.abs(u) * 210) * .33) * .5 + .5; g = T.noise(H, W, 30, 3, 4)
-        white = (u > .05) & (u < lim * .66) & (q > .16) & (q < .84); blk = np.array([14, 16, 26]) * (.7 + .6 * b[..., None]); sh = np.exp(-((u + .22) / .2) ** 2)[..., None] * np.clip(1.4 - np.abs(q - .42)[..., None] * 3, 0, 1) * np.array([10, 74, 92]) + np.exp(-((u - .86 * lim) / .12) ** 2)[..., None] * np.array([26, 40, 104]) * (q[..., None] < .7); col = blk + sh; wc = np.array([236, 234, 226]) * (.86 + .14 * b[..., None]); wm = cv2.GaussianBlur(white.astype(np.float32), (0, 0), 5)[..., None]; col = col * (1 - wm) + wc * wm
+        white = (u > .05) & (u < lim * .78) & (q > .16) & (q < .84); blk = np.array([14, 16, 26]) * (.7 + .6 * b[..., None]); sh = np.exp(-((u + .22) / .2) ** 2)[..., None] * np.clip(1.4 - np.abs(q - .42)[..., None] * 3, 0, 1) * np.array([5, 26, 32]) + np.exp(-((u - .86 * lim) / .12) ** 2)[..., None] * np.array([10, 14, 34]) * (q[..., None] < .7); col = blk + sh; wc = np.array([236, 234, 226]) * (.86 + .14 * b[..., None]); wm = cv2.GaussianBlur(white.astype(np.float32), (0, 0), 5)[..., None]; col = col * (1 - wm) + wc * wm
         ed = np.clip((lim - np.abs(u)) * 60 - g * 5 * (b > .7), 0, 1); 
         for q0, s, dd in ((.30, 1, .05), (.55, -1, .05), (.66, 1, .06), (.82, -1, .06)): t = q - q0 + np.abs(u) * .16; ed *= 1 - np.clip(1.2 - np.abs(t) / (.010 * np.abs(u) * 2 + 1e-4), 0, 1) * (np.sign(u) == s) * (np.abs(u) > .25)
         Image.fromarray(np.dstack([np.clip(col, 0, 255), ed * 255]).astype(np.uint8), 'RGBA').save(p)
     with group((x, y, z), rot, tilt):
-        n = 20; g = [[(v - .45) * w * 1.0, u * L, .05 * L * math.sin(u * 2.6) + .02 * L * (abs(v - .45) * 2) ** 2] for u in np.linspace(0, 1, n) for v in np.linspace(0, 1, 9)]; mesh(g, [[i * 9 + j, i * 9 + j + 1, (i + 1) * 9 + j + 1, (i + 1) * 9 + j] for i in range(n - 1) for j in range(8)], paper(p, .32, alpha=True, spec=.8), uv=[(v, 1 - u) for u in np.linspace(0, 1, n) for v in np.linspace(0, 1, 9)], sharp=180)
+        n = 20; g = [[(v - .45) * w * 1.0, u * L, .05 * L * math.sin(u * 2.6) + .02 * L * (abs(v - .45) * 2) ** 2] for u in np.linspace(0, 1, n) for v in np.linspace(0, 1, 9)]; mesh(g, [[i * 9 + j, i * 9 + j + 1, (i + 1) * 9 + j + 1, (i + 1) * 9 + j] for i in range(n - 1) for j in range(8)], paper(p, .75, alpha=True, spec=.12), uv=[(v, 1 - u) for u in np.linspace(0, 1, n) for v in np.linspace(0, 1, 9)], sharp=180)
         rod([(0, u * L, .05 * L * math.sin(u * 2.6) + .004) for u in np.linspace(.03, 1.26, 24)], [.0025, .007], flat((.62, .58, .5), .4), 8)
 import cv2
 def holes(img, a, c, k, glow_=False):
