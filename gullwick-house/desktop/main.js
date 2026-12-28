@@ -6,7 +6,7 @@ let win;
 
 function create() {
   win = new BrowserWindow({
-    width: 1440, height: 900, minWidth: 720, minHeight: 540, backgroundColor: '#1a1322', title: 'Night at Gullwick House',
+    width: 1440, height: 900, minWidth: 720, minHeight: 540, backgroundColor: '#0d1517', title: 'Night at Gullwick House',
     icon: path.join(__dirname, '../build/icon.png'), webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false },
   });
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
@@ -28,7 +28,7 @@ function selfCheck() {
         await wait(1500); tap('[data-a=new]'); await wait(800); tap('[data-a=begin]'); await wait(1200);
         document.querySelector('#spots [data-v=case]').click(); await wait(200);
         const im = document.querySelector('#scene img'); await document.fonts.load('20px Fell');
-        return { clue: Game.S.known.includes('mark'), art: im.naturalWidth > 0, font: document.fonts.check('20px Fell'), saved: !!localStorage.getItem('gullwick.run') };
+        return { clue: Game.S.known.includes('mark'), art: im.naturalWidth > 0, font: document.fonts.check('20px Fell'), saved: !!localStorage.getItem('gullwick.run3'), pictures: await Promise.all([Art.bust('tess'), Art.icon('gull')].map(h => { const i = new Image(); i.src = /src="([^"]+)/.exec(h)[1]; return i.decode().then(() => true, () => false); })).then(a => a.every(Boolean)) };
       })()`);
       if (Object.values(r).every(Boolean)) { console.log('SMOKE TEST PASSED', JSON.stringify(r)); app.exit(0); } else fail(JSON.stringify(r));
     } catch (err) { fail(err.stack); }

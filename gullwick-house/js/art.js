@@ -306,7 +306,8 @@
       grudge: () => k.from ? told() : by('grudge'), secret: () => icon('secret', k.who), tool: () => icon(k.tool), item: () => icon('item', k.item) };
     return (f[k.type] || (() => por(k.who, 'ico por')))();
   };
-  const preload = () => { const L = [...PICS].map(f => 'props/' + f); const next = () => { const f = L.shift(); if (!f) return; const i = new Image(); i.onload = i.onerror = () => setTimeout(next, 20); i.src = `img/${f}.webp`; }; next(); next(); };
+  /* Fetch every picture quietly in the background, so none pops in late. */
+  const preload = () => { const L = [...['brine', 'odette', 'quill', 'pottle', 'crane', 'sable', 'rory', 'thrupp', 'tess'].flatMap(n => [`people/${n}-head`, `people/${n}-face`, 'people/' + n]), ...[...PICS].map(f => 'props/' + f)]; const next = () => { const f = L.shift(); if (!f) return; const i = new Image(); i.onload = i.onerror = () => setTimeout(next, 20); i.src = `img/${f}.webp`; }; next(); next(); };
 
   /* Turn a drawing into an image once and reuse it: the browser only has to ink it a single time. */
   const urls = {};

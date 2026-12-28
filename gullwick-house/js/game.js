@@ -411,5 +411,5 @@
   const hot = window.claude && window.claude.hot;
   if (hot && hot.snapshot) hot.snapshot(() => ({ playing: document.body.classList.contains('playing') }));
   title(); if (hot && hot.ready) hot.ready(d => { if (d && d.playing && store.get(SAVE, null)) resume(); });
-  requestAnimationFrame(frame);
+  requestAnimationFrame(frame); setTimeout(Art.preload, 600);
 })();
