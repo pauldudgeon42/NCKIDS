@@ -241,6 +241,17 @@
     sheet: () => p('M18 14H82V86H18Z', '#f0e4c6', 4) + l('M24 34H76M24 42H76M24 50H76M24 58H76M24 66H76', '#6b5a4a', 2) + e(38, 60, 6, 5, INK, 0) + l('M44 60V34', INK, 3) + e(62, 50, 6, 5, INK, 0) + l('M68 50V26', INK, 3),
     speech: () => p('M12 18H88V66H50L32 86V66H12Z', '#f7f1e4', 4) + l('M26 34H74M26 48H60', '#6b5a4a', 5),
     gossip: () => I.speech(), motive: () => p('M50 16C30 16 20 34 22 56Q24 88 50 88Q76 88 78 56C80 34 70 16 50 16Z', '#c2913f', 4) + p('M36 16Q50 26 64 16L58 28H42Z', '#8f6423', 4) + l('M58 44Q42 38 42 50Q42 56 50 57Q60 58 58 66Q54 74 40 68M50 38V76', INK, 4),
+    mag: () => p('M20 88C24 60 40 24 80 10C84 44 66 74 34 84Z', '#f4efe2', 4) + p('M44 40C54 26 66 16 80 10C84 44 66 74 34 84C52 66 60 50 62 34Z', '#1d2030', 3) + l('M16 94C30 66 48 42 76 14', '#8b9bab', 4),
+    money: () => I.list() + l('M30 30H64M30 42H58', '#6b5a4a', 4) + at(50, 62, r(-26, -11, 52, 22, 'none', 0) + l('M-24 -10H24V10H-24Z', '#b3303f', 4) + l('M-14 0H14', '#b3303f', 5), 1, -10),
+    past: () => p('M14 16H86V84H14Z', '#e8dcc0', 4) + r(23, 25, 54, 44, '#8f7a5a', 3) + c(38, 42, 7, '#e8dcc0', 2.5) + p('M28 68Q28 52 38 52Q48 52 48 68Z', '#e8dcc0', 2.5) + c(62, 42, 8, INK, 0) + p('M52 68Q52 52 62 52Q72 52 72 68Z', '#e8dcc0', 2.5),
+    future: () => p('M16 18H84V88H16Z', '#f0e4c6', 4) + r(16, 18, 68, 16, '#b3303f', 4) + rep(12, i => r(24 + (i % 4) * 15, 42 + Math.floor(i / 4) * 14, 8, 8, '#a8997c', 0)) + l('M54 50a13 11 0 1 0 14 -4', '#b3303f', 5),
+    threat: () => I.list() + p('M50 30L70 66H30Z', '#b3303f', 4) + l('M50 42V54M50 60v1', '#fff', 5),
+    promise: () => I.list() + p('M50 70C28 54 32 36 42 36C48 36 50 42 50 44C50 42 52 36 58 36C68 36 72 54 50 70Z', '#4f8a5a', 4),
+    sold: () => p('M18 30H70L88 50L70 70H18Z', '#d9b56a', 4) + c(70, 50, 5, INK, 0) + `<text x="42" y="62" text-anchor="middle" font-size="34" font-weight="700" font-family="Georgia,serif">£</text>`,
+    kept: () => p('M16 18H84V84H16Z', '#f0e4c6', 4) + g(I.egg(), 'transform="translate(28 22) scale(.44)"') + l('M30 74H70', '#b3303f', 5),
+    angry: () => p('M10 26H90V78H10Z', '#f0e4c6', 4) + l('M10 26L50 56L90 26', INK, 4) + p('M40 48L50 38L60 48L54 60H46Z', '#b3303f', 3.5) + l('M34 68L66 68', '#b3303f', 5),
+    fond: () => p('M10 26H90V78H10Z', '#f0e4c6', 4) + l('M10 26L50 56L90 26', INK, 4) + p('M50 68C36 58 38 46 45 46C49 46 50 50 50 51C50 50 51 46 55 46C62 46 64 58 50 68Z', '#c8586e', 3.5),
+    fate: v => I[v](), why: v => ({ debt: () => I.money() + l('M72 14L88 30M88 14L72 30', '#b3303f', 6), blackmail: () => I.past(), sabotage: () => I.future() + l('M72 6L90 24M90 6L72 24', '#b3303f', 6), bribe: () => I.sold(), justice: () => l('M50 14V84M30 84H70M20 30H80', INK, 6) + p('M8 56H32L20 30ZM68 56H92L80 30Z', 'url(#brass)', 4), dream: () => p('M50 8L62 38L94 40L68 60L78 92L50 72L22 92L32 60L6 40L38 38Z', '#ffd98a', 4), profit: () => I.sold(), ruin: () => p('M12 88V46L50 14L88 46V88Z', '#8a3044', 4) + l('M50 14L42 40L58 56L46 88', INK, 6), rescue: () => I.kept(), reclaim: () => I.lock() })[v](),
     // treasures
     gull: () => p('M10 40C30 20 44 30 50 44C56 30 74 14 92 26C78 30 72 44 66 54C64 70 50 82 34 86C40 76 40 70 38 64C34 52 26 44 10 40Z', '#dfeaf2', 4) + p('M66 54C60 56 46 60 38 64C40 70 40 76 34 86C50 82 64 70 66 54Z', '#a9c4da', 3) + c(24, 40, 2.500, INK, 0) + p('M10 40L-1 45L14 46Z', '#e0a83e', 3) + r(30, 86, 36, 9, '#5a3350', 3.500),
     astrolabe: () => c(50, 54, 34, 'url(#brass)', 4) + c(50, 54, 25, '#7a5122', 3) + c(50, 60, 15, 'none', 3.5) + l('M22 38L78 70M50 20V88', '#f4d98a', 5) + l('M22 38L78 70', INK, 1.5) + c(50, 54, 5, '#b3303f', 3) + c(50, 13, 7, 'none', 4),
@@ -269,7 +280,7 @@
   };
   const icon = (k, v, cls = 'ico') => svg(g(I[k](v), ''), '-4 -4 108 108', cls);
   const clueIcon = k => {
-    const f = { trait: () => icon(k.trait, k.value), touch: () => icon(k.value), level: () => icon('level', k.value), way: () => icon('way', k.value), noise: () => icon('noise', k.value), mark: () => icon('mark', k.value), size: () => icon('list'), metal: () => icon('list'), state: () => icon('state', k.value), secret: () => icon('secret'), tool: () => icon(k.tool), item: () => icon(k.item) };
+    const f = { topic: () => icon(k.value), tone: () => icon(k.value), worry: () => por(k.who, 'ico por'), mag: () => icon('mag'), fate: () => icon(k.value), grudge: () => icon(k.value), absent: () => por(k.who, 'ico por'), not: () => por(k.who, 'ico por'), trait: () => icon(k.trait, k.value), touch: () => icon(k.value), level: () => icon('level', k.value), way: () => icon('way', k.value), noise: () => icon('noise', k.value), mark: () => icon('mark', k.value), size: () => icon('list'), metal: () => icon('list'), state: () => icon('state', k.value), secret: () => icon('secret'), tool: () => icon(k.tool), item: () => icon(k.item) };
     return (f[k.type] || (() => por(k.who, 'ico por')))();
   };
 

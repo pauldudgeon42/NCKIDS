@@ -1,5 +1,6 @@
 # Builds the "Night at Gullwick House" Mac app (the gullwick-house folder). Separate from the NC Kids Presenter build.
-# The installer (.dmg) is attached to each run: Actions tab → "Gullwick House" → the run → Artifacts.
+# Every push runs the checks. The Mac installer (.dmg) is only built when somebody asks for it:
+# Actions tab → "Gullwick House" → Run workflow. It's then attached to that run, under Artifacts.
 name: Gullwick House
 
 on:
@@ -34,6 +35,7 @@ jobs:
 
   build-mac:
     needs: check
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ${{ vars.MAC_RUNNER || 'macos-15-intel' }}
     timeout-minutes: 45
     steps:
