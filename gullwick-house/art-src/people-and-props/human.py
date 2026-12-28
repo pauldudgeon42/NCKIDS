@@ -205,12 +205,31 @@ class Pose(dict):
         u = s.J(f'lowerarm01.{side}____head') - s.J(f'upperarm01.{side}____head'); u /= np.linalg.norm(u); fl = np.cross(u, (0, 0, 1)); s.turn(f'lowerarm01.{side}', about(-u, -k * inward) @ about(fl, elbow))
         if twist: s.turn(f'lowerarm02.{side}', about(a, k * twist))
         if wrist: s.turn(f'wrist.{side}', about((0, 0, 1), -k * wrist))
-        c = curl if isinstance(curl, (list, tuple)) else [curl] * 4
+        c = curl[1] if isinstance(curl, (list, tuple)) else curl; return s.fingers(side, (c * .5, c * .9, c * .6))
+    def palm(s, side):
+        """The hand's own directions on the unposed body: along the fingers, across towards the first finger, and out of the palm."""
+        J = lambda n: s.J(f'{n}.{side}____head'); d = s.J(f'finger3-3.{side}____tail') - J('finger3-1'); d /= np.linalg.norm(d); b = J('finger2-1') - J('finger5-1'); b -= d * (d @ b); b /= np.linalg.norm(b); n = np.cross(d, b); n *= 1 if n @ (J('finger1-3') - J('finger3-1')) > 0 else -1; return d, b, n
+    def fingers(s, side, curl=(12, 20, 12), fist=False, fan=.6):
+        """Fingers together and bent the way fingers bend. curl: degrees at the knuckle, the middle joint and the tip."""
+        d, b, n = s.palm(side); J = lambda q: s.J(f'{q}.{side}____head'); sg = np.sign(np.cross(d, b) @ n)
         for f in range(2, 6):
-            for j in (1, 2, 3): s.turn(f'finger{f}-{j}.{side}', about((0, 0, 1), -k * c[f - 2] * (.7 if j == 1 else 1)))
-        for f, q in ((2, 5), (4, -5), (5, -11)): s.turn(f'finger{f}-1.{side}', about((0, 1, 0), k * q))
-        for j in (1, 2, 3): s.turn(f'finger1-{j}.{side}', about((0, 1, 0), -k * thumb))
+            v = s.J(f'finger{f}-3.{side}____tail') - J(f'finger{f}-1'); off = math.degrees(math.atan2(v @ b, v @ d)); R = about(n, -sg * (off - (3.4 - f) * fan)); ax = np.cross(v / np.linalg.norm(v), n)
+            for i in (1, 2, 3): r = about(ax, curl[i - 1] * (1 + .07 * (f - 2))); s.turn(f'finger{f}-{i}.{side}', R @ r if i == 1 else r)
+        v = s.J(f'finger1-3.{side}____tail') - J('finger1-1'); v /= np.linalg.norm(v); t = d * .50 + n * .85 + b * .10 if fist else d * .95 + b * .12 + n * .26; t /= np.linalg.norm(t); ax = np.cross(v, t); s.turn(f'finger1-1.{side}', about(ax, math.degrees(math.asin(min(1, np.linalg.norm(ax))))))
+        if fist: R1 = s[f'finger1-1.{side}'][0]; ax = R1.T @ np.cross(n, d - b * .35); s.turn(f'finger1-2.{side}', about(ax, 38)); s.turn(f'finger1-3.{side}', about(ax, 48))
         return s
+    def aim(s, side, up, fore, palm, hand=None, curl=(12, 20, 12), fist=False, shrug=0):
+        """Points an arm: which way the upper arm, the forearm, the palm and the fingers go. x is away from the body, y up, z forward."""
+        k = 1 if side == 'L' else -1; unit = lambda v: np.asarray(v, float) / np.linalg.norm(v); w = lambda v: unit(np.asarray(v, float) * (k, 1, 1)); J = lambda n: s.J(f'{n}.{side}____head')
+        def frame(a, h): a = unit(a); h = np.asarray(h, float); h = unit(h - a * (a @ h)); return np.stack([a, h, np.cross(a, h)], 1)
+        u0, a0 = unit(J('lowerarm01') - J('upperarm01')), unit(J('wrist') - J('lowerarm01')); u, a, p = w(up), w(fore), w(palm); h = w(hand) if hand is not None else a; h0, h1 = np.cross(u0, a0), np.cross(u, a); d, b, n = s.palm(side)
+        U = frame(u, h1) @ frame(u0, h0).T; A = frame(a, h1) @ frame(a0, h0).T; H = frame(h, p) @ frame(d, n).T
+        tw = lambda R: R @ (n - a0 * (a0 @ n)); x, y = unit(tw(A)), unit(p - a * (a @ p)); phi = math.degrees(math.atan2(np.cross(x, y) @ a, x @ y)); G = [U, about(a, phi * .35) @ A, about(a, phi * .8) @ A, H]
+        s.spin(f'clavicle.{side}', 0, 0, k * shrug - k * 3); C = s[f'clavicle.{side}'][0]; prev = C
+        for bone, g in zip(('upperarm01', 'lowerarm01', 'lowerarm02', 'wrist'), G): s.turn(f'{bone}.{side}', prev.T @ g); prev = g
+        s.twist = getattr(s, 'twist', {}); s.twist[side] = round(phi); return s.fingers(side, curl, fist)
+    def down(s, side, out=.17, fwd=.18, **k): return s.aim(side, (out, -1, -.03), (.02, -1, fwd), (-.55, 0, -1), curl=k.pop('curl', (9, 17, 10)), **k)
+    def hold(s, side, fore=(-.55, .30, .8), out=.2, palm=(-1, .1, -.35)): return s.aim(side, (out, -1, .08), fore, palm, curl=(62, 78, 40), fist=True)
     def lean(s, hip=3, weight='L'):
         """Standing with the weight on one leg."""
         k = 1 if weight == 'L' else -1

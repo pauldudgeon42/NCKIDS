@@ -44,7 +44,7 @@ def hatbrim(p, y): return y.top
 
 def thrupp():
     p = Person(dict(gender='male', age=70, muscle=.35, weight=.38, height=.55, tall=1.86, prop=.6, face={'nose/nose-hump-incr': .6, 'nose/nose-scale-vert-incr': .5, 'head/head-scale-vert-incr': .5, 'head/head-rectangular': .5, 'cheek/lr-cheek-volume-decr': .6, 'chin/chin-height-incr': .3, 'unit:eyebrows-left-up': .35, 'unit:eyebrows-right-up': .15, 'unit:mouth-compression': .3}),
-        lambda q: q.lean(1.0, 'R').arm('L', 40, 4, 62, 52, curl=[26, 30, 34, 38]).arm('R', 43, -8, 6, curl=24).look(-10, 4))
+        lambda q: q.lean(1.0, 'R').arm('L', 14, -12, 92, 84).down('R').look(-10, 4))
     y = Y(p); black = suitmat((.012, .012, .016)); suit(p, black)
     w = stuff('waistcoat', (.62, .6, .55), 'linen', crease=.1); s = stuff('shirt', (.8, .79, .75), 'linen', crease=.1); n, wa = y.neck, y.waist
     shirtfront(p, n, s); p.patch('vest', [[-.74, n - 1.5], [0, n - 2.75], [.74, n - 1.5], [.42, n - 3.2], [0, n - 4.4], [-.42, n - 3.2]], 'suit', .06, w)
@@ -62,14 +62,14 @@ def glove(p, y, mat):
 
 def quill():
     p = Person(dict(gender='male', age=48, muscle=.3, weight=.32, height=.55, tall=1.83, prop=.55, race={'african': .75, 'caucasian': .25}, face={'head/head-oval': .5, 'chin/chin-width-decr': .3, 'nose/nose-width2-decr': .3, 'unit:eyebrows-left-inner-up': .5, 'unit:eyebrows-right-inner-up': .5}),
-        lambda q: q.lean(2, 'L').arm('L', 38, 6, 66, 40, curl=[34, 38, 42, 46]).arm('R', 42, 0, 12, 6, curl=26).look(8, 5, 3))
+        lambda q: q.lean(2, 'L').aim('L', (.20, -1, .10), (-.62, .50, .62), (-.35, .1, -1), (-.55, .75, .1), curl=(14, 22, 12)).hold('R', (-.50, -.10, .8)).look(8, 5, 3))
     y = Y(p); suit(p, suitmat((.2, .125, .055), grain=(.09, .05, .02)), 'shoes01', (.12, .05, .02)); n, wa = y.neck, y.waist
     v = stuff('vest', (.13, .16, .09), 'tweed', (.07, .08, .04)); s = stuff('shirt', (.74, .7, .6), 'linen')
     shirtfront(p, n, s, .085); p.patch('vest', [[-.8, n - 1.25], [0, n - 2.5], [.8, n - 1.25], [.45, n - 3.2], [0, n - 4.4], [-.45, n - 3.2]], 'suit', .10, v)
     for i in range(4): p.button(0, n - 2.75 - i * .38, 'vest', material('b', (.1, .05, .03), .3), .06)
     bowtie(p, 'suit', throat(p, y, 'suit'), stuff('bow', (.35, .03, .05), 'silk'), .6, .27); p.patch('hank', [[.95, n - 2.25], [1.35, n - 2.18], [1.32, n - 1.9], [1.17, n - 2.02], [1.02, n - 1.84]], 'suit', .05, stuff('hank', (.35, .03, .05), 'silk'))
     p.eyes('brown', 'eyebrow006', (.02, .015, .012)); p.flesh(skinmat('middleage', 'dark', 'male', tint=(1.7, 1.5, 1.35)))
-    lens(p, y, BRASS(), .31, .34, glass=False); pts, nn, _ = p.scatter(lambda q: float(q[1] > y.eye[1] + (.62 if q[2] > y.eye[2] - .55 else .30 if q[2] > y.eye[2] - 1.0 else -.35) and q[2] < y.eye[2] + .2), 30000, 9); p.strands('curls', pts, nn, .24, strandmat((.020, .013, .010), .55), thick=.020, droop=0, curl=.13); mothbook(p, y); G = grip(p, 'R', .26, .26); w = stuff('handle', (.16, .05, .025), 'leather', rough=.25); d = (.16, -1, .30); held_rod(p, 'mag', G, d, [(-.42, .05), (-.40, .085), (.0, .075), (.40, .085), (.42, .06)], w); D = np.array(d) / np.linalg.norm(d); held_rod(p, 'neck', G, d, [(.40, .05), (.62, .045)], BRASS()); u = np.array([.94, .16, -.30]); u /= np.linalg.norm(u); C = G + D * 1.06; ringof(p, 'rim', C, .46, D, u, .055, BRASS()); g = material('magglass', (.16, .25, .24), .06, spec=1); q = np.array([C + .45 * (D * math.cos(t) + u * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 40, endpoint=False)]); p.add(mesh('magglass', q, np.array([list(range(40))]), mat=g, sub=0, smooth=True)); return p
+    lens(p, y, BRASS(), .31, .34, glass=False); pts, nn, _ = p.scatter(lambda q: float(q[1] > y.eye[1] + (.62 if q[2] > y.eye[2] - .55 else .30 if q[2] > y.eye[2] - 1.0 else -.35) and q[2] < y.eye[2] + .2), 30000, 9); p.strands('curls', pts, nn, .24, strandmat((.020, .013, .010), .55), thick=.020, droop=0, curl=.13); mothbook(p, y); G, d = hilt(p, 'R'); w = stuff('handle', (.16, .05, .025), 'leather', rough=.25); held_rod(p, 'mag', G, d, [(-.42, .05), (-.40, .085), (.0, .075), (.40, .085), (.42, .06)], w); D = np.array(d) / np.linalg.norm(d); held_rod(p, 'neck', G, d, [(.40, .05), (.62, .045)], BRASS()); u = np.array([.94, .0, .30]); u -= D * (u @ D); u /= np.linalg.norm(u); C = G + D * 1.06; ringof(p, 'rim', C, .46, D, u, .055, BRASS()); g = material('magglass', (.16, .25, .24), .06, spec=1); q = np.array([C + .45 * (D * math.cos(t) + u * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 40, endpoint=False)]); p.add(mesh('magglass', q, np.array([list(range(40))]), mat=g, sub=0, smooth=True)); return p
 def box(c, a, b, h): return np.array([c + i * a + j * b + l * h for i in (-1, 1) for j in (-1, 1) for l in (-1, 1)]), np.array([[0, 1, 3, 2], [4, 6, 7, 5], [0, 4, 5, 1], [2, 3, 7, 6], [0, 2, 6, 4], [1, 5, 7, 3]])
 def held(p, side='L'):
     """The palm, and the hand's own directions: along the fingers, across the hand, out of the palm."""
@@ -77,6 +77,9 @@ def held(p, side='L'):
 def grip(p, side, along=.30, off=.30):
     """The middle of a closed hand, where it is once the body has been posed."""
     c, a, b, n = held(p, side); return p.at(np.array([c + a * along + n * off]), 'wrist.' + side)[0]
+def hilt(p, side, along=.24, off=.30):
+    """Where a closed fist holds a handle: its middle, and which way the handle points (out past the thumb)."""
+    c, a, b, n = held(p, side); return p.at(np.array([c + a * along + n * off]), 'wrist.' + side)[0], (b @ p.M[BI['wrist.' + side]][:3, :3].T)
 def held_rod(p, name, A, d, parts, mat):
     """Something straight held in a hand. parts: (distance, radius) along direction d from A."""
     d = np.array(d, float); d /= np.linalg.norm(d); co, f = tube([A + d * t for t, _ in parts], [r for _, r in parts], 20); k = len(co); co = np.vstack([co, A + d * parts[0][0], A + d * parts[-1][0]]); f = [tuple(q) for q in f] + [(k, (j + 1) % 20, j, j) for j in range(20)] + [(k + 1, k - 20 + j, k - 20 + (j + 1) % 20, k - 20 + (j + 1) % 20) for j in range(20)]; return p.add(mesh(name, co, np.array(f), mat=mat, sub=0, smooth=True))
@@ -86,7 +89,7 @@ def mothbook(p, y):
 
 def crane():
     p = Person(dict(gender='male', age=33, muscle=.62, weight=.5, height=.45, tall=1.66, prop=.8, face={'chin/chin-prominent-incr': .4, 'chin/chin-cleft-incr': .7, 'head/head-square': .3, 'unit:mouth-corner-puller': .45, 'unit:eyebrows-left-up': .5, 'mouth/mouth-scale-horiz-incr': .2}),
-        lambda q: q.lean(4, 'L').arm('L', 14, -12, 92, 84, curl=[40, 44, 48, 50]).arm('R', 42, 2, 10, curl=30).look(6, -2, -3))
+        lambda q: q.lean(4, 'L').arm('L', 14, -12, 92, 84).down('R').look(6, -2, -3))
     y = Y(p); n, wa = y.neck, y.waist; f = 'clothes/male_casualsuit05/male_casualsuit05.mhclo'; p.keep('jk', f); L = stuff('leather', (.13, .055, .022), 'leather', (.05, .02, .01), .36)
     trous = stuff('trouser', (.2, .17, .11), 'wool'); p.trousers(trous); jacket(p, y, L, wool=stuff('fleece', (.62, .5, .33), 'knit', (.4, .3, .18), scale=.6, bump=1), hem=y.hip + .3)
     boots(p, y, stuff('boot', (.06, .028, .012), 'leather', rough=.25), 0); belt(p, y, y.hip + .35, 'jk', stuff('belt', (.09, .04, .02), 'leather'), BRASS())
